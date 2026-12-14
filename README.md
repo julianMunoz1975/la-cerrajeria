@@ -42,8 +42,39 @@ En revisión, 6 comandos (5 aplicados y 1 rechazado), 3 propuestas (pendiente,
 rechazada y de ajuste sin aplicar), 1 cierre y 1 ajuste. Incluye el caso
 resuelto del briefing: Técnico A abre una puerta un domingo, mano de obra
 $30.000 + cerradura $38.000 = $68.000, comisión 30% de la mano de obra =
-$9.000. Ningún dato es de un comercio ni de personas reales. Para volver a
-empezar: Encargado → Datos y respaldo → «Restablecer datos semilla».
+$9.000. Ningún dato es de un comercio ni de personas reales.
+
+### Cómo reiniciar los datos de ejemplo
+
+Dos formas, ambas vuelven a sembrar los datos de ejemplo al recargar:
+
+1. Desde la app: Encargado → Datos y respaldo → «Restablecer datos semilla».
+2. Borrando el `localStorage`: en el navegador, Herramientas de
+   desarrollador → Application (Aplicación) → Local Storage → borrar la
+   clave `llaves-cordoba-v2` (o ejecutar
+   `localStorage.removeItem('llaves-cordoba-v2')` en la consola) y recargar
+   la página. Al no existir la clave propia de la app, el primer arranque
+   vuelve a cargar la semilla completa.
+
+## Funcionalidades simuladas
+
+Esta es una demo local con datos sintéticos; no hay servicios externos
+conectados. En concreto:
+
+- **Pagos de comisiones: simulados.** No se mueve dinero real ni hay
+  pasarela de cobro; cada liquidación se marca «Pagada» a mano desde la
+  pantalla Liquidaciones y ese estado queda guardado en `localStorage`.
+- **Correos y WhatsApp: no se envían.** No hay mensajería conectada; ningún
+  aviso sale de la app. Los estados (En revisión, Devuelta, Liquidada) se
+  consultan dentro de la propia interfaz.
+- **Mapas e IA: no conectados.** El barrio de cada orden a domicilio es un
+  campo de texto/lista, sin geolocalización ni rutas.
+- **Roles: simulados.** El selector inicial (Vendedor de mostrador, Técnico
+  a domicilio, Encargado) es acceso local sin verificación de identidad, sin
+  contraseñas ni permisos reales entre dispositivos.
+- **Datos: sintéticos.** Personas (Vendedor A, Técnico B…), precios y
+  operaciones son de ejemplo y viven solo en el `localStorage` de este
+  navegador; no se sincronizan con ningún servidor.
 
 ## Catálogo y precios
 
