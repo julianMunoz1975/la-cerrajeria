@@ -21,15 +21,17 @@ Despliegue en Vercel: framework **Vite**, comando de build `npm run build`,
 directorio de salida `dist`. Sin variables de entorno ni servicios externos
 (sin pagos reales, sin mensajería, mapas ni IA).
 
-## Acceso
+## Acceso y cómo cambiar la clave del panel
 
 **Acceso local sin verificación de identidad.** Se entra eligiendo un rol
-(Vendedor de mostrador, Técnico a domicilio o Encargado), sin contraseña.
-No hay clave del panel que cambiar: los datos viven en `localStorage` bajo
-la clave `llaves-cordoba-v2`. Para cambiar esa clave, editá la constante
-`LS_KEY` en `src/domain/dominio.js` (la copia anterior queda intacta bajo la
-clave vieja). Si el comercio necesita clave por persona o datos compartidos
-entre dispositivos, hace falta una versión con servidor y cuentas.
+(Vendedor de mostrador, Técnico a domicilio o Encargado), sin contraseña:
+esta demo no tiene clave del panel, así que no hay ninguna clave que
+cambiar. Los datos viven en `localStorage` bajo la clave
+`llaves-cordoba-v2`; si querés cambiar esa clave de almacenamiento, editá la
+constante `LS_KEY` en `src/domain/dominio.js` (la copia anterior queda
+intacta bajo la clave vieja). Si el comercio necesita clave por persona o
+datos compartidos entre dispositivos, hace falta una versión con servidor y
+cuentas.
 
 ## Datos sintéticos
 
