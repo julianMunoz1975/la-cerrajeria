@@ -1,59 +1,144 @@
-# La Cerrajería — Ventas y comisiones
+# La Cerrajería — Ventas y comisiones de llaves
 
-App web para que un comercio de llaves del centro de Córdoba (Argentina) registre ventas de mostrador y salidas a domicilio, y liquide automáticamente las comisiones de vendedores y técnicos por quincena.
+Aplicación web **React + Tailwind CSS** (con Vite) para registrar ventas de
+mostrador y salidas a domicilio de un comercio de llaves en el centro de
+Córdoba, Argentina, y liquidar las comisiones de vendedores y técnicos por
+quincena. Interfaz en español rioplatense.
 
-## Previsualización
+**Previsualización:** https://la-cerrajeria.vercel.app
 
-https://la-cerrajeria.vercel.app
+## Cómo correr
 
-## Cómo correrla
+```bash
+npm install
+npm run dev       # desarrollo (Vite)
+npm run build     # build de producción en dist/
+npm run preview   # previsualizar el build
+npm test          # pruebas de dominio (Node, sin dependencias extra)
+```
 
-Es una página única (`index.html`) sin paso de compilación:
+Despliegue en Vercel: framework **Vite**, comando de build `npm run build`,
+directorio de salida `dist`. Sin variables de entorno ni servicios externos
+(sin pagos reales, sin mensajería, mapas ni IA).
 
-1. Cloná el repositorio o descargá `index.html`.
-2. Abrila en el navegador, o servila con cualquier servidor estático, por ejemplo:
+## Acceso
 
-   ```bash
-   npx serve .
-   ```
-
-3. Al abrirla por primera vez se carga la semilla de datos sintéticos y queda guardada en `localStorage`, en una clave propia de la aplicación. Los datos persisten al recargar.
-
-## Acceso y clave del panel
-
-El rol se elige con un selector en el inicio (Vendedor de mostrador, Técnico a domicilio o Encargado), sin contraseñas.
-
-**Acceso local sin verificación de identidad.** Los perfiles locales no son autenticación ni permisos reales entre dispositivos: es una demo de una sola sesión de edición, con datos sintéticos en este navegador.
-
-Por eso no hay una clave del panel para cambiar: no existe contraseña. Si en el futuro se necesita acceso real, hay que agregar autenticación de verdad antes de cargar datos reales. No prometas exclusión simultánea entre computadoras con `localStorage`.
+**Acceso local sin verificación de identidad.** Se entra eligiendo un rol
+(Vendedor de mostrador, Técnico a domicilio o Encargado), sin contraseña.
+No hay clave del panel que cambiar: los datos viven en `localStorage` bajo
+la clave `llaves-cordoba-v2`. Para cambiar esa clave, editá la constante
+`LS_KEY` en `src/domain/dominio.js` (la copia anterior queda intacta bajo la
+clave vieja). Si el comercio necesita clave por persona o datos compartidos
+entre dispositivos, hace falta una versión con servidor y cuentas.
 
 ## Datos sintéticos
 
-- Todos los datos son de ejemplo: personas con alias (Vendedor A, Técnico B), precios y porcentajes del briefing. No hay información personal de terceros ni del negocio real, y no se contacta al cliente.
-- Semilla al primer arranque: 6 quincenas, unas 400 operaciones (ventas y órdenes a domicilio), al menos 8 devoluciones (2 sobre quincenas ya cerradas), 3 anticipos, 1 operación En revisión, 6 comandos (5 aplicados y 1 rechazado), propuestas pendiente/rechazada/de ajuste y 1 cierre.
-- El estado se guarda como instantánea versionada (`schemaVersion`, `revision`, entidades, eventos y comandos aplicados). La migración v1 → v2 preserva ids y cantidades; una copia desconocida, truncada, con ids duplicados o referencias inexistentes se rechaza sin restauración parcial.
-- En la sección **Datos** de la app están el respaldo JSON/CSV, la restauración con confirmación, el modelo con transiciones y las pruebas de dominio ejecutables. Restaurar solo toca la clave de esta app.
-- Para volver a la semilla, borrá la clave propia de la app en `localStorage` desde las herramientas del navegador y recargá. Ojo: eso descarta los datos locales cargados en ese navegador.
+En el primer arranque (solo si no existe la clave propia de la app) se siembran
+datos de ejemplo: 6 quincenas, unas 400 operaciones (ventas y domicilios),
+8 devoluciones (2 sobre quincenas cerradas), 3 anticipos, 1 operación
+En revisión, 6 comandos (5 aplicados y 1 rechazado), 3 propuestas (pendiente,
+rechazada y de ajuste sin aplicar), 1 cierre y 1 ajuste. Incluye el caso
+resuelto del briefing: Técnico A abre una puerta un domingo, mano de obra
+$30.000 + cerradura $38.000 = $68.000, comisión 30% de la mano de obra =
+$9.000. Ningún dato es de un comercio ni de personas reales. Para volver a
+empezar: Encargado → Datos y respaldo → «Restablecer datos semilla».
+
+## Catálogo y precios
+
+- Copia de llave común $3.500 · doble paleta $6.000 · de seguridad $12.000 ·
+  codificada de auto $45.000
+- Cerradura de embutir para puerta de madera $38.000 · cerradura de seguridad
+  multipunto $160.000 · candado de 50 mm $14.000 · cerrojo de sobreponer $27.000
+- Insumos para otros cerrajeros (mayorista): llaves vírgenes por caja de 50
+  $40.000 · cilindros sueltos $11.000
+- Domicilio (mano de obra desde): apertura de puerta $30.000, cambio de
+  combinación $25.000, reparación de cerradura $28.000, instalación de
+  cerradura o cerrojo $35.000, más los materiales usados
 
 ## Reglas de comisión
 
-- Copias: monto fijo de $500 por copia común o doble paleta, $1.500 por copia de seguridad y $5.000 por codificada de auto.
-- Cerraduras, candados y herrajes: 6% sobre el precio cobrado después del descuento.
-- Trabajo a domicilio: 25% de la mano de obra, nunca de los materiales. Franja nocturna (21:00 a 7:00) o domingo: 5 puntos más (30%).
-- Insumos para cerrajeros: 2% sobre el precio cobrado.
-- Descuentos: hasta 10% directo; entre 10% y 15%, la operación queda En revisión hasta que el encargado la apruebe, y mientras tanto su comisión no entra en la liquidación.
-- Quincenas del 1 al 15 y del 16 al último día del mes. Una quincena cerrada no se reabre ni admite operaciones nuevas con fecha dentro de ella. Una devolución sobre una operación ya liquidada genera un descuento automático en la próxima quincena abierta de esa persona.
-- Anticipos: se descuentan completos en la primera liquidación que se cierra después de su fecha; si el neto no alcanza, la liquidación queda en $0 y el saldo pasa a la quincena siguiente.
-- Cambiar un porcentaje en Reglas afecta solo a operaciones registradas desde ese momento; los precios históricos se congelan al confirmar.
+- Copias: monto fijo por unidad — $500 común y doble paleta, $1.500 de
+  seguridad, $5.000 codificada de auto.
+- Cerraduras, candados y cerrojos: 6% del precio cobrado (después del descuento).
+- Domicilio: 25% de la **mano de obra solamente** (nunca de los materiales);
+  nocturno (21:00–7:00) o domingo suma +5 puntos (30%).
+- Insumos para otros cerrajeros: 2% del precio cobrado.
+- Descuento mayor al 10% y hasta 15%: la operación queda **En revisión** y la
+  comisión se devenga al aprobarla; más del 15% se rechaza.
+- Importes en pesos enteros, redondeados al peso. Precios y reglas se congelan
+  en cada operación al confirmarla: los cambios en Reglas afectan solo a
+  operaciones futuras y no tocan quincenas cerradas.
 
-Caso resuelto: apertura un domingo con mano de obra de $30.000 y una cerradura de $38.000 suma $68.000 y la comisión es 30% de $30.000, o sea $9.000.
+## Quincenas, devoluciones y anticipos
 
-## Identidad visual
+- Quincenas del 1 al 15 y del 16 a fin de mes. «Cerrar quincena» es irreversible:
+  genera la liquidación de cada persona, marca las operaciones como Liquidadas
+  y descuenta los anticipos pendientes una sola vez. Una quincena cerrada no
+  admite operaciones nuevas con fecha dentro de ella ni cambios retroactivos.
+  Cada liquidación se marca «Pagada» a mano (sin pagos reales).
+- Devolución total o parcial: en quincena abierta resta la comisión en el
+  acto; sobre quincena cerrada no reescribe el historial y genera un descuento
+  en la próxima quincena abierta. Las correcciones son ajustes vinculados.
+- Anticipos: se descuentan una sola vez en la primera liquidación que cierra
+  después de su fecha. El neto nunca es negativo: si el anticipo supera la
+  comisión, el neto es $0 y el saldo pasa a la quincena siguiente.
 
-Metal gris `#2E3338`, amarillo bronce `#C9A227`, fondo `#F4F1EA`, gris `#7A8288`, verde `#1F6F5C`, rojo `#B23A2E`. Barlow Condensed en títulos y Source Sans 3 en texto. Importes grandes alineados a la derecha, estados con color y texto, usable en un celular de 360 px y con teclado.
+## Persistencia y robustez
 
-## Notas de entrega
+Snapshot versionada en `localStorage`:
+`{ schemaVersion, revision, entidades, eventos, comandosAplicados }`.
 
-- Idioma: español rioplatense.
-- Sin servicios externos de cobro, mensajería, mapas ni IA. Los pagos de comisiones se marcan a mano.
-- Esta entrega es una página única con `localStorage`; no es un proyecto React + Tailwind de Lovable.
+- Cada cambio es un comando con id, tipo, entidad, actor, instante, revisión
+  esperada y datos. Mismo id y mismos datos = un solo efecto y mismo resultado
+  (idempotencia); mismo id con datos distintos se rechaza sin escribir.
+- Revisión esperada desactualizada: conflicto explícito, sin escritura y con
+  el estado anterior intacto.
+- Se guarda primero y recién después se muestra el éxito. Si el guardado
+  falla (se puede simular en Datos y respaldo), quedan el estado anterior, el
+  formulario y el mismo id de comando para reintentar.
+- Copia v1 (`schemaVersion: 1`) se migra a v2 preservando ids y cantidades,
+  validando todo antes de reemplazar. Una copia inválida (desconocida,
+  truncada, ids duplicados o referencias inexistentes) se rechaza sin
+  restauración parcial ni resiembra automática sobre la copia guardada.
+- Archivar oculta registros y personas de las listas activas sin borrar
+  historial ni liquidaciones. Los totales se derivan siempre de los registros
+  de origen (sin contadores independientes); el panel concilia con la suma de
+  liquidaciones de la misma quincena.
+- `localStorage` no excluye ediciones simultáneas entre computadoras.
+
+En Datos y respaldo se puede descargar la copia JSON, copiarla, descargar CSV
+de operaciones, restaurar una copia (con confirmación), ver las pruebas de
+dominio, el modelo de entidades y transiciones, comandos y eventos recientes,
+y este README dentro de la app.
+
+## Métricas
+
+Facturación por línea, comisión/facturación por línea, ticket promedio de
+mostrador y domicilio, órdenes nocturnas/domingo, ranking por persona y
+gráfico de las últimas 6 quincenas. Sin denominador se muestra «Sin datos»
+(nunca 0% ni promedio $0 engañoso).
+
+## Estructura
+
+```
+index.html                  entrada de Vite
+vite.config.js              Vite + plugin de React
+tailwind.config.js          colores y tipografías de la identidad visual
+postcss.config.js           Tailwind + Autoprefixer
+src/main.jsx                montaje de React
+src/App.jsx                 selector de rol, navegación y ejecución de comandos
+src/index.css               Tailwind + clases de componente
+src/components/ui.jsx       Pill de estado, KPI, estados vacíos, descargas
+src/views/                  Inicio, Panel, Nueva operación, Orden a domicilio,
+                            Mis operaciones, Devoluciones, Reglas, Anticipos,
+                            Liquidaciones, Métricas, Equipo, Datos y respaldo
+src/domain/dominio.js       catálogo, reglas, semilla, comisiones, liquidaciones,
+                            snapshot, migración, persistencia y comandos
+src/domain/acciones.js      acciones de dominio (un comando por acción)
+tests/dominio.test.js       pruebas de dominio con Node
+```
+
+Identidad visual: gris metal `#2E3338`, amarillo bronce `#C9A227`, fondo
+`#F4F1EA`, gris `#7A8288`, verde `#1F6F5C`, rojo `#B23A2E`; Barlow Condensed
+para títulos y Source Sans 3 para texto; importes grandes alineados a la
+derecha y estados siempre con color + texto. Usable a 360 px y con teclado.
