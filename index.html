@@ -1,660 +1,2363 @@
-<!DOCTYPE html>
-<html lang="es-AR">
+<!doctype html>
+<html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>La Cerrajería · Liquidación de comisiones</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
-<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-  theme: { extend: {
-    colors: {
-      metal: '#2E3338', bronce: '#C9A227', fondo: '#F4F1EA',
-      grisu: '#7A8288', verde: '#1F6F5C', rojo: '#B23A2E'
-    },
-    fontFamily: {
-      titulos: ['"Barlow Condensed"', 'sans-serif'],
-      texto: ['"Source Sans 3"', 'sans-serif']
-    }
-  }}
-}
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>La Cerrajería — Ventas y comisiones de llaves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-  body { font-family: 'Source Sans 3', sans-serif; background:#F4F1EA; }
-  h1,h2,h3,.titulos { font-family:'Barlow Condensed', sans-serif; }
-  .importe { text-align:right; font-variant-numeric: tabular-nums; font-weight:600; }
-  table { border-collapse: collapse; }
+:root{
+  --metal:#2E3338; --metal2:#3A4148; --bronce:#C9A227; --bronce-d:#9A7B14;
+  --fondo:#F4F1EA; --papel:#FFFDF7; --gris:#7A8288; --linea:#DDD6C6;
+  --verde:#1F6F5C; --verde-bg:#E2F0EA; --rojo:#B23A2E; --rojo-bg:#F9E6E2;
+  --ambar:#9A6B00; --ambar-bg:#FBF0D2; --azul:#31597A; --azul-bg:#E3ECF4;
+  --texto:#26292D;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--texto);
+  font-family:"Source Sans 3",system-ui,sans-serif;font-size:16px;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Source Sans 3",sans-serif;letter-spacing:.02em}
+button,select,input,textarea{font:inherit}
+button{min-height:42px;cursor:pointer}
+input,select,textarea{min-height:42px;width:100%;padding:9px 11px;border:1.5px solid #C9C2B0;
+  border-radius:9px;background:#fff;color:var(--texto)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,162,39,.45);border-color:var(--bronce-d)}
+label{display:block;font-weight:700;font-size:.92rem;margin:0 0 5px}
+label .hint{font-weight:400;color:var(--gris)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- Inicio / selector de rol ---------- */
+.inicio{min-height:100dvh;background:
+  radial-gradient(circle at 18px 18px, rgba(201,162,39,.20) 2.2px, transparent 2.6px) 0 0/36px 36px,
+  linear-gradient(160deg,#23282D 0%,var(--metal) 55%,#3B424A 100%);color:#F4F1EA}
+.inicio .wrap{padding-top:44px;max-width:880px}
+.marca{font-family:"Barlow Condensed",sans-serif;font-size:clamp(2.6rem,9vw,4.4rem);font-weight:700;
+  line-height:.95;margin:0;text-transform:uppercase}
+.marca .oro{color:var(--bronce)}
+.sub{color:#C8CDD2;font-size:1.08rem;margin:12px 0 6px;max-width:34em}
+.aviso-local{display:flex;gap:10px;align-items:flex-start;background:rgba(201,162,39,.14);
+  border:1.5px solid rgba(201,162,39,.65);border-radius:12px;padding:13px 15px;margin:22px 0 26px}
+.aviso-local b{color:var(--bronce)}
+.roles{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:720px){.roles{grid-template-columns:repeat(3,1fr)}}
+.rol-card{text-align:left;background:var(--papel);color:var(--texto);border:none;border-radius:16px;
+  padding:20px 18px 18px;position:relative;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.rol-card::before{content:"";position:absolute;top:14px;right:16px;width:20px;height:20px;border-radius:50%;
+  border:4px solid var(--bronce);background:transparent}
+.rol-card:hover{transform:translateY(-2px)}
+.rol-card h2{margin:26px 0 4px;font-size:1.7rem;text-transform:uppercase;color:var(--metal)}
+.rol-card p{margin:0;color:#5A6167;font-size:.95rem}
+.rol-card .entrar{display:inline-block;margin-top:14px;font-weight:900;color:var(--bronce-d)}
+.llave-ico{width:44px;height:44px;color:var(--bronce-d)}
+.inicio .pie{color:#9AA2A9;font-size:.9rem;margin-top:28px}
+
+/* ---------- Cabecera app ---------- */
+header.app{background:
+  radial-gradient(circle at 14px 14px, rgba(201,162,39,.16) 2px, transparent 2.4px) 0 0/30px 30px,
+  var(--metal);color:#F4F1EA;position:sticky;top:0;z-index:20;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+header.app .wrap{padding-top:14px;padding-bottom:12px}
+.head-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.head-marca{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.65rem;text-transform:uppercase;line-height:1}
+.head-marca .oro{color:var(--bronce)}
+.head-marca small{display:block;font-family:"Source Sans 3",sans-serif;font-size:.78rem;font-weight:600;
+  color:#B9C0C7;text-transform:none;letter-spacing:0;margin-top:3px}
+.sesion{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sesion select{width:auto;min-height:40px;background:#fff}
+.sesion .rol-chip{background:rgba(201,162,39,.2);border:1px solid var(--bronce);color:#F3D97B;
+  font-weight:800;border-radius:999px;padding:7px 13px;font-size:.9rem}
+nav.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+nav.tabs button{background:transparent;color:#D7DCE1;border:1.5px solid #565F68;border-radius:999px;
+  padding:7px 15px;font-weight:700;min-height:40px}
+nav.tabs button:hover{border-color:var(--bronce);color:#fff}
+nav.tabs button.activa{background:var(--bronce);border-color:var(--bronce);color:#23282D}
+nav.tabs button .badge{background:var(--rojo);color:#fff;border-radius:999px;padding:0 7px;
+  font-size:.78rem;margin-left:6px;vertical-align:2px}
+
+main .wrap{padding-top:22px}
+h2.titulo{font-size:2.1rem;margin:0 0 4px;text-transform:uppercase;color:var(--metal)}
+.bajada{color:#5A6167;margin:0 0 18px;max-width:46em}
+.card{background:var(--papel);border:1.5px solid var(--linea);border-radius:16px;padding:19px;margin:0 0 16px;
+  box-shadow:0 2px 8px rgba(46,51,56,.06)}
+.card h3{margin:0 0 12px;font-size:1.45rem;text-transform:uppercase;color:var(--metal)}
+.grid2{display:grid;gap:14px;grid-template-columns:1fr}
+.grid3{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:680px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}}
+.campo{margin-bottom:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;
+  border:1.5px solid var(--metal);background:var(--metal);color:#fff;font-weight:800;padding:10px 20px}
+.btn:hover{background:var(--metal2)}
+.btn.oro{background:var(--bronce);border-color:var(--bronce-d);color:#23282D}
+.btn.oro:hover{background:#D8B23A}
+.btn.verde{background:var(--verde);border-color:var(--verde)}
+.btn.rojo{background:#fff;border-color:var(--rojo);color:var(--rojo)}
+.btn.rojo:hover{background:var(--rojo-bg)}
+.btn.suave{background:#fff;color:var(--metal);border-color:#B9B2A0}
+.btn.suave:hover{border-color:var(--metal)}
+.btn.chico{min-height:38px;padding:6px 13px;font-size:.92rem;border-radius:9px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.fila-btns{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.monto{font-variant-numeric:tabular-nums;text-align:right;font-weight:800;white-space:nowrap}
+.monto.grande{font-size:1.55rem}
+.monto.oro{color:var(--bronce-d)} .monto.verde{color:var(--verde)} .monto.rojo{color:var(--rojo)}
+.pill{display:inline-block;border-radius:999px;padding:2.5px 11px;font-size:.83rem;font-weight:800;white-space:nowrap}
+.pill.verde{background:var(--verde-bg);color:var(--verde)}
+.pill.rojo{background:var(--rojo-bg);color:var(--rojo)}
+.pill.ambar{background:var(--ambar-bg);color:var(--ambar)}
+.pill.azul{background:var(--azul-bg);color:var(--azul)}
+.pill.gris{background:#E8E6DF;color:#5A6167}
+.pill.metal{background:var(--metal);color:#F3D97B}
+
+/* planilla */
+.planilla{width:100%}
+.planilla .fila{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;
+  padding:11px 2px;border-bottom:1.5px dashed var(--linea)}
+.planilla .fila:last-child{border-bottom:none}
+.planilla .fila.total{border-top:2.5px solid var(--metal);border-bottom:none;padding-top:13px}
+.planilla .detalle{color:#5A6167;font-size:.9rem}
+.planilla .nombre{font-weight:700}
+.vacio{text-align:center;color:var(--gris);padding:30px 14px;border:2px dashed var(--linea);border-radius:14px;background:#FBF8F0}
+.vacio b{color:var(--metal);display:block;font-size:1.05rem;margin-bottom:3px}
+.kpis{display:grid;gap:13px;grid-template-columns:repeat(2,1fr);margin-bottom:16px}
+@media(min-width:860px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--papel);border:1.5px solid var(--linea);border-top:5px solid var(--bronce);
+  border-radius:14px;padding:15px 16px}
+.kpi.verde{border-top-color:var(--verde)} .kpi.rojo{border-top-color:var(--rojo)} .kpi.metal{border-top-color:var(--metal)}
+.kpi .et{font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#5A6167}
+.kpi .val{font-family:"Barlow Condensed",sans-serif;font-size:2.05rem;font-weight:700;line-height:1.1;
+  font-variant-numeric:tabular-nums;text-align:right}
+.kpi .pie{font-size:.87rem;color:#5A6167;text-align:right}
+.msg{border-radius:12px;padding:13px 16px;margin:0 0 16px;font-weight:600}
+.msg.ok{background:var(--verde-bg);color:var(--verde);border:1.5px solid var(--verde)}
+.msg.error{background:var(--rojo-bg);color:var(--rojo);border:1.5px solid var(--rojo)}
+.msg.aviso{background:var(--ambar-bg);color:#6E5200;border:1.5px solid var(--bronce)}
+.msg.info{background:var(--azul-bg);color:var(--azul);border:1.5px solid var(--azul)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--metal);color:#fff;border:2px solid var(--bronce);border-radius:13px;padding:13px 20px;
+  font-weight:700;z-index:60;max-width:min(92vw,560px);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.te-tocan{background:var(--metal);color:#F4F1EA;border-radius:14px;padding:16px 19px;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.te-tocan .monto{color:var(--bronce);font-size:2rem;font-family:"Barlow Condensed",sans-serif}
+.barra-filtros{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px;align-items:end}
+.barra-filtros .campo{margin:0;flex:1 1 150px}
+.check{display:flex;gap:9px;align-items:center;font-weight:700;min-height:42px;cursor:pointer}
+.check input{width:22px;height:22px;min-height:22px;accent-color:var(--verde)}
+textarea{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+code{background:#ECE7D9;border-radius:5px;padding:1px 6px;font-size:.9em}
+.chart{width:100%;height:auto;display:block}
+.rank-num{font-family:"Barlow Condensed",sans-serif;font-size:1.5rem;font-weight:700;color:var(--bronce-d);
+  width:34px;height:34px;border:2.5px solid var(--bronce);border-radius:50%;display:inline-flex;
+  align-items:center;justify-content:center;flex:none}
+.fila-rank{display:flex;gap:13px;align-items:center;padding:11px 2px;border-bottom:1.5px dashed var(--linea)}
+.fila-rank:last-child{border-bottom:none}
+.oculto{display:none!important}
+@media(max-width:480px){
+  .card{padding:15px}
+  h2.titulo{font-size:1.8rem}
+  .kpi .val{font-size:1.65rem}
+  .monto.grande{font-size:1.3rem}
+  .te-tocan .monto{font-size:1.6rem}
+  nav.tabs button{padding:6px 12px;font-size:.93rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.rol-card,.btn,nav.tabs button{transition:transform .15s ease,background .15s ease,border-color .15s ease}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel" data-presets="env,react">
-const { useState, useEffect, useMemo } = React;
+<div id="app"></div>
+<div id="toast" class="toast oculto" role="status" aria-live="polite"></div>
 
-/* ============ UTILIDADES ============ */
-const fmt = n => '$' + Math.round(n).toLocaleString('es-AR');
-const LS_KEY = 'lacerrajeria.v2';
-const quincenaDe = (fechaISO) => {
-  const d = new Date(fechaISO + 'T12:00:00');
-  const dia = d.getDate();
-  const desde = dia <= 15 ? 1 : 16;
-  const hasta = dia <= 15 ? 15 : new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
-  const mm = String(d.getMonth()+1).padStart(2,'0');
-  const hastaStr = String(hasta).padStart(2,'0');
-  return `${desde}–${hastaStr} ${mm}/${d.getFullYear()}`;
-};
-const quincenaOrden = (q) => { const m = q.match(/(\d+)–(\d+) (\d+)\/(\d+)/); return +m[4]*10000 + +m[3]*100 + +m[1]; };
-const esNocturnaOHora = (fechaISO, hora) => {
-  const h = parseInt((hora||'00:00').split(':')[0],10);
-  return h >= 21 || h < 7 || new Date(fechaISO+'T12:00:00').getDay() === 0;
-};
+<script>
+"use strict";
+/* ================================================================
+   Llaves Córdoba — ventas, domicilio y comisiones por quincena.
+   Acceso local sin verificación de identidad (selector de rol).
+   Estado: snapshot versionada en localStorage
+   { schemaVersion, revision, entidades, eventos, comandosAplicados }
+   ================================================================ */
+var LS_KEY = "llaves-cordoba-v2";
+var LS_KEY_V1 = "llaves-cordoba-v1";
 
-/* ============ CATÁLOGO Y REGLAS ============ */
-const CATALOGO = [
-  { id:'cop-comun', linea:'copias', nombre:'Copia llave común', precio:3500, comisionFija:500 },
-  { id:'cop-doble', linea:'copias', nombre:'Copia llave doble paleta', precio:6000, comisionFija:500 },
-  { id:'cop-seg',   linea:'copias', nombre:'Copia llave de seguridad', precio:12000, comisionFija:1500 },
-  { id:'cop-auto',  linea:'copias', nombre:'Copia llave codificada de auto', precio:45000, comisionFija:5000 },
-  { id:'cerr-emb',  linea:'cerraduras', nombre:'Cerradura de embutir (madera)', precio:38000 },
-  { id:'cerr-multi',linea:'cerraduras', nombre:'Cerradura de seguridad multipunto', precio:160000 },
-  { id:'cand-50',   linea:'cerraduras', nombre:'Candado 50 mm', precio:14000 },
-  { id:'cerrojo-s', linea:'cerraduras', nombre:'Cerrojo de sobreponer', precio:27000 },
-  { id:'ins-llaves',linea:'insumos', nombre:'Llaves vírgenes caja x50 (mayorista)', precio:40000 },
-  { id:'ins-cil',   linea:'insumos', nombre:'Cilindro suelto (mayorista)', precio:11000 },
+var LINEAS = { copias:"Copias", cerraduras:"Cerraduras", insumos:"Insumos", domicilio:"Domicilio" };
+var CATALOGO = [
+  {id:"copia-comun",        linea:"copias",     nombre:"Copia de llave común",                    precio:3500,   fijaKey:"copiaComun"},
+  {id:"copia-doble-paleta", linea:"copias",     nombre:"Copia de llave doble paleta",             precio:6000,   fijaKey:"copiaDoblePaleta"},
+  {id:"copia-seguridad",    linea:"copias",     nombre:"Copia de llave de seguridad",             precio:12000,  fijaKey:"copiaSeguridad"},
+  {id:"copia-codificada",   linea:"copias",     nombre:"Copia de llave codificada de auto",       precio:45000,  fijaKey:"copiaCodificada"},
+  {id:"cerradura-embutir",  linea:"cerraduras", nombre:"Cerradura de embutir p/ puerta de madera",precio:38000},
+  {id:"cerradura-multipunto",linea:"cerraduras",nombre:"Cerradura de seguridad multipunto",       precio:160000},
+  {id:"candado-50",         linea:"cerraduras", nombre:"Candado de 50 mm",                        precio:14000},
+  {id:"cerrojo-sobreponer", linea:"cerraduras", nombre:"Cerrojo de sobreponer",                   precio:27000},
+  {id:"llaves-virgenes-50", linea:"insumos",    nombre:"Llaves vírgenes por caja de 50 (mayorista)",precio:40000},
+  {id:"cilindro-suelto",    linea:"insumos",    nombre:"Cilindro suelto (mayorista)",             precio:11000}
 ];
-const TIPOS_DOMICILIO = ['Apertura de puerta','Cambio de combinación','Reparación de cerradura','Instalación de cerradura o cerrojo'];
+var TIPOS_DOMICILIO = [
+  {nombre:"Apertura de puerta", manoObraBase:30000},
+  {nombre:"Cambio de combinación", manoObraBase:25000},
+  {nombre:"Reparación de cerradura", manoObraBase:28000},
+  {nombre:"Instalación de cerradura o cerrojo", manoObraBase:35000}
+];
+var BARRIOS = ["Nueva Córdoba","Güemes","Alberdi","Cerro de las Rosas","General Paz","Alta Córdoba","San Vicente","Argüello","Centro","Jardín"];
+var REGLAS_DEFECTO = { copiaComun:500, copiaDoblePaleta:500, copiaSeguridad:1500, copiaCodificada:5000,
+  cerradurasPct:6, insumosPct:2, domicilioPct:25, recargoNocturnoPts:5,
+  descuentoRevisionPct:10, descuentoMaxPct:15 };
 
-const REGLAS_INI = {
-  copiaComun:500, copiaDoble:500, copiaSeguridad:1500, copiaCodificada:5000,
-  pctCerraduras:6, pctInsumos:2, pctDomicilio:25, pctNocturnoExtra:5,
-  descuentoMax:10, descuentoRevision:15
-};
-const comisionFijaCopia = (itemId, r) => ({ 'cop-comun':r.copiaComun, 'cop-doble':r.copiaDoble, 'cop-seg':r.copiaSeguridad, 'cop-auto':r.copiaCodificada }[itemId] || 0);
+/* ---------- utilidades ---------- */
+function $(s,el){return (el||document).querySelector(s)}
+function $$(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt$(n){ if(n==null||isNaN(n)) return "Sin datos";
+  var neg=n<0; n=Math.abs(Math.round(n));
+  return (neg?"−$":"$")+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+function fmtPct(n){ if(n==null||isNaN(n)||!isFinite(n)) return "Sin datos";
+  return (Math.round(n*10)/10).toString().replace(".",",")+"%"; }
+function uid(p){ return (p||"id")+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9); }
+function hashDatos(d){ var s=JSON.stringify(d),h=0,i; for(i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0} return "h"+h; }
+function pad(n){return (n<10?"0":"")+n}
+var MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function fmtFecha(iso){ var d=new Date(iso); if(isNaN(d)) return "—";
+  return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }
+function fmtFechaHora(iso){ var d=new Date(iso); if(isNaN(d)) return "—";
+  return fmtFecha(iso)+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
+function aInputLocal(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+
+  "T"+pad(d.getHours())+":"+pad(d.getMinutes()); }
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-/* Comisión de una venta de mostrador, con la regla vigente (histórico congelado en la operación) */
-function comisionVenta(op) {
-  let c = 0;
-  for (const it of op.items) {
-    const art = CATALOGO.find(a => a.id === it.itemId); if (!art) continue;
-    const subtotal = art.precio * it.cant * (1 - (op.descuento||0)/100);
-    if (art.linea === 'copias') c += comisionFijaCopia(art.id, op.reglasUsadas) * it.cant;
-    else if (art.linea === 'cerraduras') c += subtotal * op.reglasUsadas.pctCerraduras/100;
-    else if (art.linea === 'insumos') c += subtotal * op.reglasUsadas.pctInsumos/100;
-  }
-  return Math.round(c);
+/* ---------- quincenas ---------- */
+function quincenaIdDe(fecha){ var d=new Date(fecha);
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+(d.getDate()<=15?"1":"2"); }
+function rangoQuincena(id){ var p=id.split("-"), y=+p[0], m=+p[1]-1, mitad=+p[2];
+  var ini=new Date(y,m,mitad===1?1:16,0,0,0);
+  var fin=mitad===1? new Date(y,m,15,23,59,59) : new Date(y,m+1,0,23,59,59);
+  return {inicio:ini, fin:fin}; }
+function etiquetaQuincena(id){ var r=rangoQuincena(id);
+  return r.inicio.getDate()+"–"+r.fin.getDate()+" "+MESES[r.inicio.getMonth()]+" "+r.inicio.getFullYear(); }
+function quincenaSiguiente(id){ var r=rangoQuincena(id);
+  return quincenaIdDe(new Date(r.fin.getTime()+86400000)); }
+function quincenaAnterior(id){ var r=rangoQuincena(id);
+  return quincenaIdDe(new Date(r.inicio.getTime()-86400000)); }
+function ultimasQuincenas(n){ var ids=[], id=quincenaIdDe(new Date()), i;
+  for(i=0;i<n;i++){ ids.unshift(id); id=quincenaAnterior(id); } return ids; }
+
+/* ---------- cálculo de comisiones (precios y reglas congelados) ---------- */
+function comisionMostrador(items, descuentoPct, reglas){
+  var factor=1-(descuentoPct||0)/100, total=0;
+  items.forEach(function(it){
+    if(it.fijaKey) total += reglas[it.fijaKey]*it.cantidad;               // copia: monto fijo
+    else if(it.linea==="cerraduras") total += it.precio*it.cantidad*factor*reglas.cerradurasPct/100;
+    else if(it.linea==="insumos")    total += it.precio*it.cantidad*factor*reglas.insumosPct/100;
+  });
+  return Math.round(total);
 }
-function comisionOrden(ord) {
-  const pct = (ord.franja === 'Nocturna' || new Date(ord.fecha+'T12:00:00').getDay()===0)
-    ? ord.reglasUsadas.pctDomicilio + ord.reglasUsadas.pctNocturnoExtra
-    : ord.reglasUsadas.pctDomicilio;
-  return Math.round(ord.manoObra * pct / 100); // nunca sobre materiales
+function esNocturnaODomingo(fechaISO, franja){
+  var d=new Date(fechaISO), h=d.getHours();
+  return franja==="Nocturna" || h>=21 || h<7 || d.getDay()===0;
+}
+function comisionDomicilio(manoObra, fechaISO, franja, reglas){
+  /* Solo sobre mano de obra, nunca sobre materiales. */
+  var pct=reglas.domicilioPct + (esNocturnaODomingo(fechaISO,franja)? reglas.recargoNocturnoPts:0);
+  return { pct:pct, monto:Math.round(manoObra*pct/100) };
 }
 
-/* ============ SEMILLA ============ */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function armarSemilla(){
-  const rnd = mulberry32(20261229);
-  const personas = [
-    {id:'p1', nombre:'Vendedor A', rol:'vendedor', fechaIngreso:'2024-03-04'},
-    {id:'p2', nombre:'Vendedor B', rol:'vendedor', fechaIngreso:'2025-08-11'},
-    {id:'p3', nombre:'Técnico A', rol:'tecnico', fechaIngreso:'2023-11-20'},
-    {id:'p4', nombre:'Técnico B', rol:'tecnico', fechaIngreso:'2025-01-06'},
-    {id:'p5', nombre:'Encargado', rol:'encargado', fechaIngreso:'2020-05-02'},
+/* ================================================================
+   SEMILLA — datos sintéticos deterministas (6 quincenas, ~400
+   operaciones). Se crea solo en el primer arranque.
+   ================================================================ */
+function crearSemilla(){
+  var rnd=mulberry32(20261214);
+  function ri(min,max){return min+Math.floor(rnd()*(max-min+1))}
+  function pick(arr){return arr[Math.floor(rnd()*arr.length)]}
+  var reglas=JSON.parse(JSON.stringify(REGLAS_DEFECTO));
+  var personas=[
+    {id:"per-vendedor-a", nombre:"Vendedor A", rol:"vendedor", fechaIngreso:"2024-03-04", archivada:false},
+    {id:"per-vendedor-b", nombre:"Vendedor B", rol:"vendedor", fechaIngreso:"2025-01-13", archivada:false},
+    {id:"per-tecnico-a",  nombre:"Técnico A",  rol:"tecnico",  fechaIngreso:"2023-08-21", archivada:false},
+    {id:"per-tecnico-b",  nombre:"Técnico B",  rol:"tecnico",  fechaIngreso:"2025-06-02", archivada:false},
+    {id:"per-encargado",  nombre:"Encargado C",rol:"encargado",fechaIngreso:"2022-02-07", archivada:false}
   ];
-  const barrios = ['Centro','General Paz','Alberdi','Nueva Córdoba','Güemes'];
-  // 6 quincenas: nov 2a quincena (cerrada), dic 1 (cerrada), dic 2 (cerrada), ene 1 (cerrada), ene 2 (abierta), feb 1 (abierta)
-  const periodos = [['2026-11-16','2026-11-30'],['2026-12-01','2026-12-15'],['2026-12-16','2026-12-31'],['2027-01-01','2027-01-15'],['2027-01-16','2027-01-31'],['2027-02-01','2027-02-14']];
-  const operaciones = []; const ordenes = [];
-  let nro = 1, ordNro = 1;
-  const base = new Date();
-  for (const [desde, hasta] of periodos) {
-    const d0 = new Date(desde+'T12:00:00'), d1 = new Date(hasta+'T12:00:00');
-    for (let i=0;i<68;i++){
-      const dia = new Date(d0.getTime() + Math.floor(rnd()*(d1-d0)/86400000)*86400000);
-      const fecha = dia.toISOString().slice(0,10);
-      const hora = String(9+Math.floor(rnd()*10)).padStart(2,'0')+':'+String(Math.floor(rnd()*60)).padStart(2,'0');
-      if (rnd() < 0.55){
-        const it = CATALOGO[Math.floor(rnd()*CATALOGO.length)];
-        const cant = 1+Math.floor(rnd()*2);
-        const descuento = rnd()<0.08 ? 11+Math.floor(rnd()*4) : (rnd()<0.15?Math.floor(rnd()*10):0);
-        const total = Math.round(it.precio*cant*(1-descuento/100));
-        operaciones.push({ id:'op-'+nro, nro:nro++, fecha, hora, linea:it.linea, items:[{itemId:it.id, cant}],
-          descuento, total, personaId: rnd()<0.5?'p1':'p2', estado: descuento>10?'En revisión':(desde>='2027-01-16'?'Registrada':'Liquidada'),
-          reglasUsadas: {...REGLAS_INI}, archivada:false });
-      } else {
-        const tipo = TIPOS_DOMICILIO[Math.floor(rnd()*4)];
-        const manoObra = 25000 + Math.floor(rnd()*6)*5000;
-        const materiales = Math.floor(rnd()*40000);
-        ordenes.push({ id:'od-'+ordNro, nro:ordNro++, fecha, hora, tipo, barrio:barrios[Math.floor(rnd()*5)],
-          franja: (fecha>='2027-01-16' && rnd()<0.3)?'Nocturna':'Diurna', manoObra, materiales,
-          tecnicoId: rnd()<0.5?'p3':'p4', estado: desde>='2027-01-16'?'Registrada':'Liquidada', archivada:false });
+  var vendedores=personas.filter(function(p){return p.rol==="vendedor"});
+  var tecnicos=personas.filter(function(p){return p.rol==="tecnico"});
+  var qIds=ultimasQuincenas(6);
+  var quincenas=qIds.map(function(id,i){
+    return {id:id, etiqueta:etiquetaQuincena(id), estado:i<5?"Cerrada":"Abierta",
+      cerradaEn:i<5? rangoQuincena(id).fin.toISOString():null};
+  });
+  var operaciones=[], ordenes=[], nro=1000;
+  var cantMostrador=[52,58,55,61,64,38], cantDomicilio=[12,14,13,15,16,9];
+  var ahora=new Date();
+
+  qIds.forEach(function(qid,qi){
+    var r=rangoQuincena(qid), esActual=qi===5;
+    var finUtil=esActual? Math.min(r.fin.getTime(),ahora.getTime()) : r.fin.getTime();
+    function fechaAzar(hMin,hMax){
+      var t=r.inicio.getTime()+rnd()*Math.max(3600000,(finUtil-r.inicio.getTime()));
+      var d=new Date(t); d.setHours(ri(hMin,hMax),ri(0,59),0,0);
+      if(d>ahora && esActual) d=new Date(ahora.getTime()-ri(5,600)*60000);
+      return d;
+    }
+    var i;
+    for(i=0;i<cantMostrador[qi];i++){
+      var x=rnd(), linea=x<0.55?"copias":(x<0.85?"cerraduras":"insumos");
+      var pool=CATALOGO.filter(function(c){return c.linea===linea});
+      var item=pick(pool);
+      var cant=linea==="copias"?ri(1,4):ri(1,2);
+      var items=[{catalogoId:item.id,nombre:item.nombre,linea:linea,precio:item.precio,
+                  cantidad:cant,fijaKey:item.fijaKey||null}];
+      if(rnd()<0.22){ var it2=pick(pool);
+        items.push({catalogoId:it2.id,nombre:it2.nombre,linea:linea,precio:it2.precio,
+                    cantidad:ri(1,2),fijaKey:it2.fijaKey||null}); }
+      var bruto=items.reduce(function(s,it){return s+it.precio*it.cantidad},0);
+      var desc=rnd()<0.18?pick([5,10]):0;
+      var total=Math.round(bruto*(1-desc/100));
+      var com=comisionMostrador(items,desc,reglas);
+      operaciones.push({ id:"op-"+(++nro), nroCorrelativo:nro,
+        fechaHora:fechaAzar(9,19).toISOString(), linea:linea, items:items,
+        descuentoPct:desc, total:total, personaId:pick(vendedores).id,
+        estado:esActual?"Registrada":"Liquidada", quincenaId:qid,
+        comision:com, comisionNeta:com, devueltoAcumulado:0,
+        reglasCongeladas:JSON.parse(JSON.stringify(reglas)), archivada:false });
+    }
+    for(i=0;i<cantDomicilio[qi];i++){
+      var nocturna=rnd()<0.28;
+      var f=fechaAzar(nocturna?21:8, nocturna?23:20);
+      var tipoDom=pick(TIPOS_DOMICILIO);
+      var manoObra=tipoDom.manoObraBase+pick([0,0,2000,5000,8000]);
+      var materiales=pick([0,0,11000,14000,27000,38000]);
+      var franja=nocturna?"Nocturna":"Diurna";
+      var cd=comisionDomicilio(manoObra,f.toISOString(),franja,reglas);
+      ordenes.push({ id:"ord-"+(++nro), nroCorrelativo:nro,
+        fechaHora:f.toISOString(), tipo:tipoDom.nombre, barrio:pick(BARRIOS), detalleMateriales:materiales?"Materiales del trabajo":"",
+        franja:franja, manoObra:manoObra, materiales:materiales,
+        total:manoObra+materiales, personaId:pick(tecnicos).id,
+        estado:esActual?"Registrada":"Liquidada", quincenaId:qid,
+        comision:cd.monto, comisionNeta:cd.monto, pctAplicado:cd.pct,
+        recargo:esNocturnaODomingo(f.toISOString(),franja),
+        reglasCongeladas:JSON.parse(JSON.stringify(reglas)), archivada:false });
+    }
+  });
+  /* Caso resuelto del briefing: apertura un domingo, mano de obra $30.000
+     y cerradura de embutir $38.000 → total $68.000, comisión 30% = $9.000. */
+  var domingo=new Date(ahora); domingo.setHours(11,30,0,0);
+  while(domingo.getDay()!==0||domingo>ahora) domingo.setDate(domingo.getDate()-1);
+  if(quincenaIdDe(domingo)===qIds[5]){
+    var cdCaso=comisionDomicilio(30000,domingo.toISOString(),"Diurna",reglas);
+    ordenes.push({ id:"ord-"+(++nro), nroCorrelativo:nro, fechaHora:domingo.toISOString(),
+      tipo:"Apertura de puerta", barrio:"Centro", franja:"Diurna",
+      detalleMateriales:"Cerradura de embutir p/ puerta de madera",
+      manoObra:30000, materiales:38000, total:68000, personaId:"per-tecnico-a",
+      estado:"Registrada", quincenaId:qIds[5], comision:cdCaso.monto,
+      comisionNeta:cdCaso.monto, pctAplicado:cdCaso.pct, recargo:true,
+      reglasCongeladas:JSON.parse(JSON.stringify(reglas)), archivada:false });
+  }
+  operaciones.sort(function(a,b){return a.fechaHora<b.fechaHora?-1:1});
+  ordenes.sort(function(a,b){return a.fechaHora<b.fechaHora?-1:1});
+
+  /* 1 operación En revisión (descuento 12%) en la quincena actual */
+  var itemRev=CATALOGO.filter(function(c){return c.id==="cerradura-multipunto"})[0];
+  var itemsRev=[{catalogoId:itemRev.id,nombre:itemRev.nombre,linea:"cerraduras",
+                 precio:itemRev.precio,cantidad:1,fijaKey:null}];
+  operaciones.push({ id:"op-"+(++nro), nroCorrelativo:nro, fechaHora:ahora.toISOString(),
+    linea:"cerraduras", items:itemsRev, descuentoPct:12,
+    total:Math.round(itemRev.precio*0.88), personaId:"per-vendedor-a",
+    estado:"En revisión", quincenaId:qIds[5],
+    comision:comisionMostrador(itemsRev,12,reglas),
+    comisionNeta:comisionMostrador(itemsRev,12,reglas), devueltoAcumulado:0,
+    reglasCongeladas:JSON.parse(JSON.stringify(reglas)), archivada:false });
+
+  /* Devoluciones: 8 en total — 6 en quincena abierta (restan comisión)
+     y 2 sobre quincenas cerradas (descuento en la siguiente). */
+  var devoluciones=[], descuentos=[];
+  function registrarDevolucionSemilla(op, tipo, fraccion, motivo){
+    var monto=tipo==="total"? op.total-op.devueltoAcumulado
+                            : Math.round((op.total-op.devueltoAcumulado)*fraccion);
+    var comRestada=op.total>0? Math.round(op.comisionNeta*monto/Math.max(1,op.total-op.devueltoAcumulado)) : 0;
+    var qOp=quincenas.filter(function(q){return q.id===op.quincenaId})[0];
+    var dev={ id:uid("dev"), operacionId:op.id, nroCorrelativo:op.nroCorrelativo,
+      personaId:op.personaId, tipo:tipo, monto:monto, comisionRestada:comRestada,
+      motivo:motivo, fechaHora:ahora.toISOString(), quincenaOperacion:op.quincenaId,
+      aplicaEnQuincena:qOp.estado==="Cerrada"
+        ? (function(){ var id=quincenaSiguiente(op.quincenaId), qq=null, g=0;
+            while(g++<240){ qq=quincenas.filter(function(x){return x.id===id})[0];
+              if(!qq||qq.estado==="Abierta") return id; id=quincenaSiguiente(id); }
+            return id; })()
+        : op.quincenaId };
+    devoluciones.push(dev);
+    if(qOp.estado==="Cerrada"){
+      descuentos.push({ id:uid("dsc"), personaId:op.personaId, monto:-comRestada,
+        quincenaId:dev.aplicaEnQuincena, operacionId:op.id, devolucionId:dev.id,
+        concepto:"Descuento por devolución de la operación N.º "+op.nroCorrelativo+" (quincena cerrada)" });
+    }else{
+      op.devueltoAcumulado+=monto; op.comisionNeta=Math.max(0,op.comisionNeta-comRestada);
+      if(tipo==="total") op.estado="Devuelta";
+    }
+    return dev;
+  }
+  var opsActuales=operaciones.filter(function(o){return o.quincenaId===qIds[5]&&o.estado==="Registrada"});
+  var motivos=["Llave mal cortada","Cliente se arrepintió","Cerradura incompatible","Producto con falla","Medida equivocada","Duplicado por error"];
+  for(var d=0;d<6;d++) registrarDevolucionSemilla(opsActuales[d*3], d%2?"parcial":"total", 0.5, motivos[d]);
+  var opsCerrada4=operaciones.filter(function(o){return o.quincenaId===qIds[4]&&o.estado==="Liquidada"});
+  var opsCerrada3=operaciones.filter(function(o){return o.quincenaId===qIds[3]&&o.estado==="Liquidada"});
+  registrarDevolucionSemilla(opsCerrada4[2],"total",1,"Devolución tardía: cerradura con falla");
+  registrarDevolucionSemilla(opsCerrada3[5],"parcial",0.5,"Devolución tardía parcial");
+
+  /* Anticipos: 3 (1 ya aplicado en quincena cerrada, 2 pendientes) */
+  var anticipos=[
+    {id:"ant-semilla-1",personaId:"per-tecnico-a",monto:60000,fecha:rangoQuincena(qIds[4]).inicio.toISOString(),
+     quincenaId:qIds[4],estado:"Aplicado",aplicadoEnLiquidacion:null},
+    {id:"ant-semilla-2",personaId:"per-vendedor-a",monto:40000,fecha:ahora.toISOString(),
+     quincenaId:qIds[5],estado:"Pendiente",aplicadoEnLiquidacion:null},
+    {id:"ant-semilla-3",personaId:"per-tecnico-b",monto:35000,fecha:ahora.toISOString(),
+     quincenaId:qIds[5],estado:"Pendiente",aplicadoEnLiquidacion:null}
+  ];
+
+  /* 1 ajuste manual vinculado (corrección sin reescribir historial) */
+  var ajustes=[{ id:"aju-semilla-1", personaId:"per-vendedor-a", monto:8000,
+    quincenaId:qIds[5], operacionId:opsActuales[1].id,
+    concepto:"Corrección: comisión omitida en la operación N.º "+opsActuales[1].nroCorrelativo,
+    fechaHora:ahora.toISOString() }];
+
+  /* 1 cierre registrado (el último); las anteriores son históricas */
+  var cierres=[{ id:"cie-semilla-1", quincenaId:qIds[4],
+    fechaHora:rangoQuincena(qIds[4]).fin.toISOString(), actorId:"per-encargado" }];
+
+  /* Comandos semilla: 6 (5 aplicados, 1 rechazado por revisión vieja) */
+  var comandos=[
+    {id:"cmd-semilla-1",tipo:"RegistrarVenta",entidad:"Operación",actorId:"per-vendedor-a",instante:ahora.toISOString(),revisionEsperada:1,datos:{resumen:"Venta mostrador"},estado:"Aplicado",resultado:"Operación registrada"},
+    {id:"cmd-semilla-2",tipo:"GuardarOrdenDomicilio",entidad:"OrdenDomicilio",actorId:"per-tecnico-a",instante:ahora.toISOString(),revisionEsperada:2,datos:{resumen:"Orden a domicilio"},estado:"Aplicado",resultado:"Orden guardada"},
+    {id:"cmd-semilla-3",tipo:"RegistrarDevolucion",entidad:"Devolución",actorId:"per-encargado",instante:ahora.toISOString(),revisionEsperada:3,datos:{resumen:"Devolución total"},estado:"Aplicado",resultado:"Devolución registrada"},
+    {id:"cmd-semilla-4",tipo:"RegistrarAnticipo",entidad:"Anticipo",actorId:"per-encargado",instante:ahora.toISOString(),revisionEsperada:4,datos:{resumen:"Anticipo $40.000"},estado:"Aplicado",resultado:"Anticipo registrado"},
+    {id:"cmd-semilla-5",tipo:"CerrarQuincena",entidad:"Quincena",actorId:"per-encargado",instante:ahora.toISOString(),revisionEsperada:5,datos:{quincenaId:qIds[4]},estado:"Aplicado",resultado:"Quincena cerrada"},
+    {id:"cmd-semilla-6",tipo:"CambiarReglas",entidad:"Reglas",actorId:"per-encargado",instante:ahora.toISOString(),revisionEsperada:2,datos:{resumen:"Cerraduras 7%"},estado:"Rechazado",resultado:"Revisión desactualizada: se esperaba 2 y la actual era 6. Sin escritura."}
+  ];
+  var comandosAplicados=comandos.filter(function(c){return c.estado==="Aplicado"})
+    .map(function(c){return {id:c.id,hash:hashDatos(c.datos),resultado:c.resultado}});
+
+  /* Propuestas: 1 pendiente, 1 rechazada y 1 de ajuste sin aplicar.
+     Creador y decisor son actores sintéticos distintos; no alteran el
+     estado confirmado hasta que el encargado las aprueba. */
+  var propuestas=[
+    {id:"pro-semilla-1",registro:"Reglas de comisión",version:1,
+     cambios:"Insumos de 1,5% a 2%",motivo:"Alinear con el precio mayorista",
+     creadorId:"per-vendedor-a",decision:"Rechazada",decisorId:"per-encargado",
+     fechaHora:ahora.toISOString()},
+    {id:"pro-semilla-2",registro:"Reglas de comisión",version:2,
+     cambios:"Cerraduras de 6% a 6,5%",motivo:"Premiar la venta de multipunto",
+     creadorId:"per-vendedor-b",decision:"Pendiente",decisorId:null,
+     fechaHora:ahora.toISOString(),aplicar:{cerradurasPct:6.5}},
+    {id:"pro-semilla-3",registro:"Operación N.º "+opsActuales[1].nroCorrelativo,version:1,
+     cambios:"Ajuste de +$5.000 a Vendedor A",motivo:"Comisión de copia codificada cargada como común",
+     creadorId:"per-vendedor-a",decision:"Pendiente",decisorId:null,
+     fechaHora:ahora.toISOString(),
+     aplicarAjuste:{personaId:"per-vendedor-a",monto:5000,operacionId:opsActuales[1].id,
+       concepto:"Ajuste propuesto sobre la operación N.º "+opsActuales[1].nroCorrelativo}}
+  ];
+  var eventos=comandos.filter(function(c){return c.estado==="Aplicado"}).map(function(c){
+    return { id:uid("ev"), comandoOrigen:c.id, entidad:c.entidad,
+      estadoAnterior:"—", estadoNuevo:"Confirmado", efecto:c.resultado,
+      motivo:c.datos.resumen||c.tipo, instante:c.instante };
+  });
+  var estado={ schemaVersion:2, revision:6,
+    entidades:{ personas:personas, operaciones:operaciones, ordenes:ordenes,
+      quincenas:quincenas, liquidaciones:[], devoluciones:devoluciones,
+      anticipos:anticipos, ajustes:ajustes, descuentos:descuentos,
+      cierres:cierres, comandos:comandos, propuestas:propuestas,
+      reglas:reglas, catalogo:CATALOGO, proximoNro:nro+1 },
+    eventos:eventos, comandosAplicados:comandosAplicados };
+
+  /* Liquidaciones históricas de las quincenas cerradas, en orden,
+     arrastrando saldos cuando el anticipo supera la comisión. */
+  var saldos={};
+  qIds.slice(0,5).forEach(function(qid,qi){
+    var filas=calcularFilasLiquidacion(estado,qid,saldos);
+    filas.forEach(function(f){
+      f.estado=(qi<4||f.personaId==="per-tecnico-a")?"Pagada":"Pendiente";
+      estado.entidades.liquidaciones.push(f);
+      saldos[f.personaId]=f.saldoArrastrado;
+    });
+    estado.entidades.anticipos.forEach(function(a){
+      if(a.quincenaId===qid&&a.estado==="Aplicado"){
+        var liq=estado.entidades.liquidaciones.filter(function(l){
+          return l.quincenaId===qid&&l.personaId===a.personaId})[0];
+        if(liq) a.aplicadoEnLiquidacion=liq.id;
       }
-    }
-  }
-  // Caso resuelto del briefing: Técnico A, domingo, apertura + cerradura embutir
-  ordenes.push({ id:'od-caso', nro:ordNro++, fecha:'2027-01-24', hora:'11:30', tipo:'Apertura de puerta', barrio:'Centro',
-    franja:'Diurna', manoObra:30000, materiales:38000, tecnicoId:'p3', estado:'Registrada', archivada:false, esCasoResuelto:true });
-  // Devoluciones: 8 (2 sobre quincenas cerradas)
-  const devoluciones = [];
-  for (let i=0;i<8;i++){
-    const cerrada = i<2;
-    const op = operaciones[cerrada? i : 20+i*8];
-    devoluciones.push({ id:'dev-'+(i+1), refId:op.id, tipo: i%3===0?'total':'parcial', pct: i%3===0?100:30+(i%2)*20,
-      motivo: i%2? 'Producto devuelto por el cliente':'Error de carga', fecha:'2027-02-05', enQuincenaCerrada: cerrada });
-  }
-  const anticipos = [
-    { id:'ant-1', personaId:'p3', monto:20000, fecha:'2027-01-20', aplicado:false },
-    { id:'ant-2', personaId:'p1', monto:15000, fecha:'2027-01-28', aplicado:false },
-    { id:'ant-3', personaId:'p4', monto:10000, fecha:'2027-02-01', aplicado:false },
-  ];
-  const quincenas = periodos.map(([d,h],i)=>({ id:'q-'+(i+1), periodo:quincenaDe(d), desde:d, hasta:h, cerrada: i<4 }));
-  const comandos = [
-    { id:'cmd-1', tipo:'ActualizarReglas', entidad:'reglas', actor:'Encargado', instante:'2026-11-20T10:00', revisionEsperada:1, estado:'aplicado' },
-    { id:'cmd-2', tipo:'RegistrarOperacion', entidad:'operacion', actor:'Vendedor A', instante:'2026-11-22T11:15', revisionEsperada:2, estado:'aplicado' },
-    { id:'cmd-3', tipo:'RegistrarOrden', entidad:'orden', actor:'Técnico A', instante:'2026-12-05T21:40', revisionEsperada:3, estado:'aplicado' },
-    { id:'cmd-4', tipo:'RegistrarDevolucion', entidad:'devolucion', actor:'Encargado', instante:'2026-12-18T09:30', revisionEsperada:4, estado:'aplicado' },
-    { id:'cmd-5', tipo:'RegistrarAnticipo', entidad:'anticipo', actor:'Encargado', instante:'2027-01-20T12:00', revisionEsperada:5, estado:'aplicado' },
-    { id:'cmd-6', tipo:'CerrarQuincena', entidad:'quincena', actor:'Encargado', instante:'2027-01-18T18:00', revisionEsperada:6, estado:'rechazado', motivo:'La quincena ya estaba cerrada' },
-  ];
-  const propuestas = [
-    { id:'prop-1', registroId:'op-10', versionPartida:1, cambios:'Revisar descuento del 12%', motivo:'Descuento fuera de política', creador:'Vendedor B', decision:'pendiente', decisor:null },
-    { id:'prop-2', registroId:'od-5', versionPartida:1, cambios:'Corregir mano de obra cargada', motivo:'Se cargó de más', creador:'Técnico B', decision:'rechazada', decisor:'Encargado' },
-  ];
-  return {
-    schemaVersion: 2, revision: 7,
-    personas, catalogo: CATALOGO, reglas: {...REGLAS_INI},
-    operaciones, ordenes, quincenas, devoluciones, anticipos, comandos, propuestas,
-    eventos: comandos.filter(c=>c.estado==='aplicado').map(c=>({ id:'ev-'+c.id, comandoOrigen:c.id, estadoAnterior:'-', estadoNuevo:'aplicado', motivo:'Semilla inicial' })),
-    ajustes: [{ id:'aj-1', refQuincena:'q-3', motivo:'Ajuste propuesto pendiente de aplicar', aplicado:false }],
-  };
+    });
+  });
+  return estado;
 }
 
-/* ============ PERSISTENCIA ============ */
+/* ---------- liquidación: cálculo único (panel y cierre concilian) ---------- */
+function saldosPrevios(estado, quincenaId){
+  var saldos={}, prev=quincenaAnterior(quincenaId);
+  estado.entidades.liquidaciones.forEach(function(l){
+    if(l.quincenaId===prev) saldos[l.personaId]=l.saldoArrastrado; });
+  return saldos;
+}
+function calcularFilasLiquidacion(estado, quincenaId, saldosIn){
+  var e=estado.entidades, saldos=saldosIn||saldosPrevios(estado,quincenaId);
+  return e.personas.filter(function(p){return p.rol!=="encargado"}).map(function(p){
+    var comMostrador=0, comDomicilio=0, cantOps=0, cantOrdenes=0;
+    var detalle={ copias:{comision:0,cantidad:0}, cerraduras:{comision:0,cantidad:0},
+      insumos:{comision:0,cantidad:0},
+      domicilio:{comision:0,cantidad:0,baseManoObra:0,materiales:0} };
+    e.operaciones.forEach(function(o){
+      if(o.personaId===p.id&&o.quincenaId===quincenaId&&
+         (o.estado==="Registrada"||o.estado==="Liquidada")){
+        comMostrador+=o.comisionNeta; cantOps++;
+        if(detalle[o.linea]){ detalle[o.linea].comision+=o.comisionNeta;
+          detalle[o.linea].cantidad++; } }});
+    e.ordenes.forEach(function(o){
+      if(o.personaId===p.id&&o.quincenaId===quincenaId&&
+         (o.estado==="Registrada"||o.estado==="Liquidada")){
+        comDomicilio+=o.comisionNeta; cantOrdenes++;
+        detalle.domicilio.comision+=o.comisionNeta; detalle.domicilio.cantidad++;
+        detalle.domicilio.baseManoObra+=o.manoObra;
+        detalle.domicilio.materiales+=o.materiales; }});
+    var ajustes=0;
+    e.ajustes.concat(e.descuentos).forEach(function(a){
+      if(a.personaId===p.id&&a.quincenaId===quincenaId) ajustes+=a.monto; });
+    var anticipos=0;
+    e.anticipos.forEach(function(a){
+      if(a.personaId===p.id&&a.quincenaId===quincenaId&&a.estado!=="Anulado") anticipos+=a.monto; });
+    var saldoAnterior=saldos[p.id]||0;
+    var bruto=comMostrador+comDomicilio+ajustes;
+    var netoCrudo=bruto-anticipos-saldoAnterior;
+    return { id:"liq-"+quincenaId+"-"+p.id, quincenaId:quincenaId, personaId:p.id,
+      comisionMostrador:comMostrador, comisionDomicilio:comDomicilio,
+      ajustes:ajustes, anticipos:anticipos, saldoAnterior:saldoAnterior,
+      cantOperaciones:cantOps, cantOrdenes:cantOrdenes, detalle:detalle,
+      reglasCongeladas:JSON.parse(JSON.stringify(e.reglas)),
+      neto:Math.max(0,netoCrudo),               /* neto nunca negativo */
+      saldoArrastrado:Math.max(0,-netoCrudo),   /* el saldo pasa a la siguiente */
+      estado:"Pendiente" };
+  });
+}
+function filasLiquidacion(estado, quincenaId){
+  var q=estado.entidades.quincenas.filter(function(x){return x.id===quincenaId})[0];
+  if(q&&q.estado==="Cerrada"){
+    var guardadas=estado.entidades.liquidaciones.filter(function(l){return l.quincenaId===quincenaId});
+    if(guardadas.length) return guardadas;
+  }
+  return calcularFilasLiquidacion(estado,quincenaId);
+}
+
+/* ================================================================
+   PERSISTENCIA — snapshot versionada, migración v1→v2 y
+   restauración validada (una copia inválida no restaura nada).
+   ================================================================ */
+var simularFalloGuardado=false;
+function persistir(estado){
+  if(simularFalloGuardado) throw new Error("Fallo simulado del adaptador de guardado");
+  localStorage.setItem(LS_KEY, JSON.stringify(estado));
+}
+function validarSnapshot(obj){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)) return "La copia no es un objeto válido.";
+  if(obj.schemaVersion!==1&&obj.schemaVersion!==2)
+    return "schemaVersion no soportada: "+obj.schemaVersion;
+  var e=obj.entidades;
+  if(!e||typeof e!=="object") return "Faltan las entidades.";
+  var listas=["personas","operaciones","ordenes","quincenas","liquidaciones"];
+  for(var i=0;i<listas.length;i++)
+    if(!Array.isArray(e[listas[i]])) return "Falta la lista «"+listas[i]+"».";
+  var opcionales=["devoluciones","anticipos","ajustes","descuentos","cierres","comandos","propuestas"];
+  for(var k=0;k<opcionales.length;k++)
+    if(e[opcionales[k]]!=null&&!Array.isArray(e[opcionales[k]]))
+      return "La lista «"+opcionales[k]+"» no es válida.";
+  if(obj.schemaVersion===2&&(!Array.isArray(obj.eventos)||!Array.isArray(obj.comandosAplicados)))
+    return "Faltan eventos o comandos aplicados de la v2.";
+  if(!e.personas.length) return "La copia no tiene personas.";
+  function idsUnicos(lista,nombre){
+    var vistos={};
+    for(var j=0;j<lista.length;j++){
+      var id=lista[j]&&lista[j].id;
+      if(!id) return nombre+" sin id en la posición "+j+".";
+      if(vistos[id]) return "Id duplicado «"+id+"» en "+nombre+".";
+      vistos[id]=true;
+    }
+    return null;
+  }
+  var dup=idsUnicos(e.personas,"personas")||idsUnicos(e.operaciones,"operaciones")||
+          idsUnicos(e.ordenes,"órdenes")||idsUnicos(e.quincenas,"quincenas")||
+          idsUnicos(e.liquidaciones,"liquidaciones");
+  if(dup) return dup;
+  var personaIds={}, quincenaIds={}, operacionIds={};
+  e.personas.forEach(function(x){personaIds[x.id]=true});
+  e.quincenas.forEach(function(x){quincenaIds[x.id]=true});
+  e.operaciones.forEach(function(x){operacionIds[x.id]=true});
+  for(var a=0;a<e.personas.length;a++)
+    if(["vendedor","tecnico","encargado"].indexOf(e.personas[a].rol)<0)
+      return "Rol inválido en la persona «"+e.personas[a].id+"».";
+  var estadosOp=["Registrada","En revisión","Anulada","Devuelta","Liquidada"];
+  for(var j=0;j<e.operaciones.length;j++){
+    var o=e.operaciones[j];
+    if(typeof o.total!=="number"||o.total<0||Math.round(o.total)!==o.total)
+      return "Operación «"+o.id+"» con total inválido (debe ser pesos enteros).";
+    if(estadosOp.indexOf(o.estado)<0) return "Operación «"+o.id+"» con estado inválido.";
+    if(!personaIds[o.personaId]) return "Operación «"+o.id+"» referencia una persona inexistente.";
+    if(o.quincenaId&&!quincenaIds[o.quincenaId])
+      return "Operación «"+o.id+"» referencia una quincena inexistente.";
+  }
+  for(var b=0;b<e.ordenes.length;b++){
+    var od=e.ordenes[b];
+    if(typeof od.manoObra!=="number"||typeof od.materiales!=="number")
+      return "Orden «"+od.id+"» sin mano de obra/materiales válidos.";
+    if(!personaIds[od.personaId]) return "Orden «"+od.id+"» referencia una persona inexistente.";
+    if(od.quincenaId&&!quincenaIds[od.quincenaId])
+      return "Orden «"+od.id+"» referencia una quincena inexistente.";
+  }
+  for(var c=0;c<e.liquidaciones.length;c++){
+    var l=e.liquidaciones[c];
+    if(!personaIds[l.personaId]) return "Liquidación «"+l.id+"» referencia una persona inexistente.";
+    if(!quincenaIds[l.quincenaId]) return "Liquidación «"+l.id+"» referencia una quincena inexistente.";
+  }
+  var devs=e.devoluciones||[];
+  for(var d=0;d<devs.length;d++)
+    if(devs[d].operacionId&&!operacionIds[devs[d].operacionId])
+      return "Devolución «"+devs[d].id+"» referencia una operación inexistente.";
+  return null;
+}
+function migrarV1aV2(v1){
+  /* Preserva ids y cantidades; completa los campos nuevos de v2. */
+  var e=v1.entidades;
+  e.operaciones.forEach(function(o){
+    if(o.comisionNeta==null) o.comisionNeta=o.comision||0;
+    if(o.devueltoAcumulado==null) o.devueltoAcumulado=0;
+    if(o.archivada==null) o.archivada=false;
+    if(!o.quincenaId&&o.fechaHora) o.quincenaId=quincenaIdDe(o.fechaHora);
+  });
+  e.ordenes.forEach(function(o){
+    if(o.comisionNeta==null) o.comisionNeta=o.comision||0;
+    if(o.archivada==null) o.archivada=false;
+    if(!o.quincenaId&&o.fechaHora) o.quincenaId=quincenaIdDe(o.fechaHora);
+  });
+  ["devoluciones","anticipos","ajustes","descuentos","cierres","comandos","propuestas"]
+    .forEach(function(k){ if(!Array.isArray(e[k])) e[k]=[]; });
+  if(!e.reglas) e.reglas=JSON.parse(JSON.stringify(REGLAS_DEFECTO));
+  if(!e.catalogo) e.catalogo=CATALOGO;
+  if(!e.proximoNro) e.proximoNro=9000;
+  e.comandos=[]; /* la v1 no trae comandos: arranca vacía, sin re-ejecutar nada */
+  return { schemaVersion:2, revision:1, entidades:e, eventos:[], comandosAplicados:[] };
+}
+/* Copias guardadas con el catálogo anterior se alinean al del briefing
+   sin tocar operaciones, ids ni cantidades (precios ya congelados). */
+function normalizarEstado(estado){
+  var e=estado.entidades, cambio=false;
+  var idsCatalogo=(e.catalogo||[]).map(function(c){return c.id});
+  if(idsCatalogo.indexOf("copia-doble-paleta")<0){
+    var r=e.reglas||{};
+    e.reglas={ copiaComun:r.copiaComun!=null?r.copiaComun:500,
+      copiaDoblePaleta:r.copiaComun!=null?r.copiaComun:500,
+      copiaSeguridad:r.copiaCodificada!=null?r.copiaCodificada:1500,
+      copiaCodificada:r.copiaVehicular!=null?r.copiaVehicular:5000,
+      cerradurasPct:r.cerradurasPct!=null?r.cerradurasPct:6,
+      insumosPct:r.insumosPct!=null?r.insumosPct:2,
+      domicilioPct:r.domicilioPct!=null?r.domicilioPct:25,
+      recargoNocturnoPts:r.recargoNocturnoPts!=null?r.recargoNocturnoPts:5,
+      descuentoRevisionPct:r.descuentoRevisionPct!=null?r.descuentoRevisionPct:10,
+      descuentoMaxPct:r.descuentoMaxPct!=null?r.descuentoMaxPct:15 };
+    e.catalogo=JSON.parse(JSON.stringify(CATALOGO));
+    cambio=true;
+  }
+  var renombres={"per-vendedor-c":"Vendedor B","per-tecnico-b":"Técnico A",
+                 "per-tecnico-d":"Técnico B","per-encargado":"Encargado C"};
+  e.personas.forEach(function(per){
+    if(per.archivada==null){ per.archivada=false; cambio=true; }
+    if(renombres[per.id]&&per.nombre!==renombres[per.id]&&
+       ["Vendedor C","Técnico B","Técnico D","Encargado E"].indexOf(per.nombre)>=0){
+      per.nombre=renombres[per.id]; cambio=true; }
+  });
+  return cambio;
+}
+var ERROR_CARGA=null, COPIA_CRUDA=null;
 function cargarEstado(){
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) { const s = armarSemilla(); guardarEstado(s); return s; }
-    let st = JSON.parse(raw);
-    if (st.schemaVersion === 1) { // migración v1→v2
-      st = { ...st, schemaVersion:2, revision:1, eventos:[], comandosAplicados:[], entidades:st.entidades||st };
-      const migrado = armarSemilla(); // validación mínima de estructura
-      if (!migrado || !st.personas) throw new Error('migración inválida');
-      guardarEstado(st);
+  try{
+    var crudo=localStorage.getItem(LS_KEY);
+    if(crudo){
+      var obj=null, problema=null;
+      try{ obj=JSON.parse(crudo); problema=validarSnapshot(obj); }
+      catch(err){ problema="La copia guardada está truncada o no es JSON válido."; }
+      if(problema){
+        /* Sin restauración parcial ni reseed automático: se avisa y decide la persona. */
+        ERROR_CARGA=problema; COPIA_CRUDA=crudo;
+        return crearSemilla();
+      }
+      var estado=obj.schemaVersion===1? migrarV1aV2(obj):obj;
+      if(normalizarEstado(estado)||obj.schemaVersion===1){
+        try{ persistir(estado); }catch(err){}
+      }
+      return estado;
     }
-    if (!st || !st.personas || !st.operaciones) throw new Error('copia inválida');
-    return st;
-  } catch(e) { const s = armarSemilla(); guardarEstado(s); return s; }
+    var crudoV1=localStorage.getItem(LS_KEY_V1);
+    if(crudoV1){
+      var v1=null, problemaV1=null;
+      try{ v1=JSON.parse(crudoV1); problemaV1=validarSnapshot(v1); }
+      catch(err){ problemaV1="La copia v1 guardada está truncada o no es JSON válido."; }
+      if(problemaV1){ ERROR_CARGA=problemaV1; COPIA_CRUDA=crudoV1; return crearSemilla(); }
+      var migrado=migrarV1aV2(v1); normalizarEstado(migrado);
+      try{ persistir(migrado); }catch(err){}
+      return migrado;
+    }
+  }catch(err){ /* almacenamiento no disponible: se sigue en memoria */ }
+  var semilla=crearSemilla();
+  try{ persistir(semilla); }catch(err){}
+  return semilla;
 }
-function guardarEstado(st){
-  try { localStorage.setItem(LS_KEY, JSON.stringify(st)); return true; }
-  catch(e){ return false; }
-}
+var S=cargarEstado();
 
-/* ============ HELPERS DE DOMINIO ============ */
-function liquidacionesDe(st){
-  // por quincena x persona: comisiones netas (devoluciones y anticipos aplican al cerrar)
-  const map = {};
-  for (const q of st.quincenas) for (const p of st.personas.filter(p=>p.rol!=='encargado'))
-    map[q.id+'|'+p.id] = { quincenaId:q.id, personaId:p.id, bruto:0, devoluciones:0, anticipos:0, neto:0, estado: q.cerrada?'Cerrada':'Abierta', pagada:false };
-  for (const op of st.operaciones){
-    if (op.archivada) continue;
-    const L = map[quincenaDe(op.fecha)+'|'+op.personaId]; if(!L) continue;
-    let c = comisionVenta(op);
-    if (op.estado==='Anulada') c = 0;
-    if (op.estado==='Devuelta') c = 0;
-    L.bruto += c;
-    if (op.estado==='En revisión') L.bruto -= c; // no entra hasta aprobación
+/* ================================================================
+   COMANDOS — idempotencia y revisión optimista.
+   Mismo id + mismos datos → un solo efecto, mismo resultado.
+   Mismo id + datos distintos → rechazo sin escritura.
+   Revisión desactualizada → conserva estado y explica qué falló.
+   Fallo de guardado → conserva estado y borrador (mismo id).
+   ================================================================ */
+var borradorPendiente=null; /* {comando, aplicar} para reintentar */
+function ejecutarComando(comando, aplicar){
+  var hash=hashDatos(comando.datos);
+  var previo=S.comandosAplicados.filter(function(c){return c.id===comando.id})[0];
+  if(previo){
+    if(previo.hash===hash) return {ok:true, repetido:true, resultado:previo.resultado};
+    return {ok:false, error:"Comando rechazado: ya existe un comando con el id «"+comando.id+
+      "» pero con datos distintos. No se escribió nada."};
   }
-  for (const od of st.ordenes){
-    if (od.archivada) continue;
-    const L = map[quincenaDe(od.fecha)+'|'+od.tecnicoId]; if(!L) continue;
-    L.bruto += od.estado==='Anulada'?0:comisionOrden(od);
+  if(comando.revisionEsperada!=null&&comando.revisionEsperada!==S.revision){
+    UI.revisionFormulario=S.revision; /* ya vio el conflicto: el próximo envío parte de la vigente */
+    return {ok:false, conflictoRevision:true, error:"Revisión desactualizada: el formulario partió de la revisión "+
+      comando.revisionEsperada+" y la actual es "+S.revision+
+      ". Se conservó el estado; revisá los datos y volvé a intentar."};
   }
-  // devoluciones: en quincena abierta restan ahí; sobre cerrada, ajuste en la siguiente abierta
-  for (const d of st.devoluciones){
-    const op = st.operaciones.find(o=>o.id===d.refId) || st.ordenes.find(o=>o.id===d.refId);
-    if (!op) continue;
-    const com = op.items ? comisionVenta(op) : comisionOrden(op);
-    const parte = Math.round(com * d.pct/100);
-    const qOp = st.quincenas.find(q=>q.periodo===quincenaDe(op.fecha));
-    const personaId = op.items ? op.personaId : op.tecnicoId;
-    let destinoId = (qOp && !qOp.cerrada) ? qOp.id : (st.quincenas.find(q=>!q.cerrada)||{}).id;
-    if (destinoId && map[destinoId+'|'+personaId]) map[destinoId+'|'+personaId].devoluciones += parte;
+  var copia=JSON.parse(JSON.stringify(S));
+  var resultado;
+  try{ resultado=aplicar(copia); }
+  catch(err){ return {ok:false, error:err.message}; }
+  copia.revision+=1;
+  copia.comandosAplicados.push({id:comando.id,hash:hash,resultado:resultado});
+  copia.entidades.comandos.push({ id:comando.id, tipo:comando.tipo, entidad:comando.entidad,
+    actorId:comando.actorId, instante:new Date().toISOString(),
+    revisionEsperada:comando.revisionEsperada, datos:comando.datos,
+    estado:"Aplicado", resultado:resultado });
+  try{ persistir(copia); }
+  catch(err){
+    borradorPendiente={comando:comando, aplicar:aplicar};
+    return {ok:false, falloGuardado:true,
+      error:"No se pudo guardar ("+err.message+"). El estado anterior quedó intacto y el "+
+            "borrador se conserva con el mismo id de comando para reintentar."};
   }
-  // anticipos: primera liquidación que se cierra después de su fecha
-  for (const a of st.anticipos){
-    const qs = st.quincenas.filter(q=>q.cerrada && q.hasta>=a.fecha).sort((x,y)=>x.hasta<y.hasta?-1:1);
-    const q = qs[0] || st.quincenas.find(q=>!q.cerrada);
-    if (q && map[q.id+'|'+a.personaId]) map[q.id+'|'+a.personaId].anticipos += a.monto;
+  S=copia; borradorPendiente=null;
+  return {ok:true, resultado:resultado};
+}
+function registrarEvento(estado, comandoId, entidad, anterior, nuevo, motivo, efecto){
+  estado.eventos.push({ id:uid("ev"), comandoOrigen:comandoId, entidad:entidad,
+    estadoAnterior:anterior, estadoNuevo:nuevo, motivo:motivo,
+    efecto:efecto||motivo, instante:new Date().toISOString() });
+}
+function asegurarQuincena(estado, fechaISO){
+  var id=quincenaIdDe(fechaISO);
+  var q=estado.entidades.quincenas.filter(function(x){return x.id===id})[0];
+  if(!q){ q={id:id, etiqueta:etiquetaQuincena(id), estado:"Abierta", cerradaEn:null};
+    estado.entidades.quincenas.push(q);
+    estado.entidades.quincenas.sort(function(a,b){return a.id<b.id?-1:1}); }
+  return q;
+}
+function quincenaActualId(){ return quincenaIdDe(new Date()); }
+/* Primera quincena abierta desde una dada (la crea si todavía no existe). */
+function quincenaAbiertaDesde(estado, desdeId){
+  var id=desdeId, q=null, guarda=0;
+  while(guarda++<240){
+    q=estado.entidades.quincenas.filter(function(x){return x.id===id})[0];
+    if(!q){ q={id:id, etiqueta:etiquetaQuincena(id), estado:"Abierta", cerradaEn:null};
+      estado.entidades.quincenas.push(q);
+      estado.entidades.quincenas.sort(function(a,b){return a.id<b.id?-1:1});
+      return q; }
+    if(q.estado==="Abierta") return q;
+    id=quincenaSiguiente(id);
   }
-  for (const k in map){ const L = map[k]; L.neto = Math.max(0, L.bruto - L.devoluciones - L.anticipos); }
-  return map;
+  return q;
 }
-const ESTADO_COLOR = { 'Registrada':'bg-verde/15 text-verde', 'En revisión':'bg-bronce/20 text-yellow-800', 'Anulada':'bg-rojo/15 text-rojo', 'Devuelta':'bg-grisu/20 text-grisu', 'Liquidada':'bg-verde/25 text-verde' };
+function persona(id){ return S.entidades.personas.filter(function(p){return p.id===id})[0]; }
+function nombrePersona(id){ var p=persona(id); return p?p.nombre:"—"; }
 
-/* ============ COMPONENTES ============ */
-const Badge = ({estado}) => <span className={`px-2 py-0.5 rounded text-xs font-semibold ${ESTADO_COLOR[estado]||'bg-grisu/20 text-grisu'}`}>{estado}</span>;
-
-function Aviso(){ return <div className="bg-yellow-100 border border-yellow-400 text-yellow-900 rounded px-3 py-2 text-sm mb-4">⚠ Acceso local sin verificación de identidad. Los perfiles son de ejemplo y los datos viven solo en este navegador.</div>; }
-
-function TablaOps({ ops, comisionFn, labelPersona }){
-  if (!ops.length) return <p className="text-grisu italic py-6 text-center">Sin operaciones cargadas todavía.</p>;
-  return <div className="overflow-x-auto bg-white rounded shadow"><table className="w-full text-sm">
-    <thead><tr className="bg-metal text-fondo text-left">
-      <th className="px-3 py-2">Nº</th><th className="px-3 py-2">Fecha</th><th className="px-3 py-2">Detalle</th>
-      <th className="px-3 py-2">Estado</th><th className="px-3 py-2 text-right">Total</th><th className="px-3 py-2 text-right">Comisión</th></tr></thead>
-    <tbody>{ops.map(o=>{
-      const esOrden = !!o.manoObra;
-      return <tr key={o.id} className="border-b last:border-0">
-        <td className="px-3 py-2">{o.nro}</td>
-        <td className="px-3 py-2">{o.fecha} {o.hora}</td>
-        <td className="px-3 py-2">{esOrden? `🏠 ${o.tipo} · ${o.barrio} · ${o.franja}` : o.items.map(it=>`${CATALOGO.find(a=>a.id===it.itemId)?.nombre} x${it.cant}`).join(', ')}{o.descuento?` · -${o.descuento}%`:''}</td>
-        <td className="px-3 py-2"><Badge estado={o.estado}/></td>
-        <td className="px-3 py-2 importe">{fmt(o.total ?? (o.manoObra+o.materiales))}</td>
-        <td className="px-3 py-2 importe text-verde">{fmt(comisionFn(o))}</td>
-      </tr>;})}
-    </tbody></table></div>;
+/* ---------- estado de la interfaz ---------- */
+var UI={ rol:null, personaId:null, vista:"panel", mensaje:null,
+  quincenaSel:null, quincenaMetricas:null, filtroEstado:"todas", filtroPersona:"todas",
+  verArchivadas:false, carrito:[], lineaVenta:"copias",
+  borradores:{ venta:uid("cmd-venta"), orden:uid("cmd-orden"),
+               devolucion:uid("cmd-dev"), anticipo:uid("cmd-ant"), reglas:uid("cmd-reg") },
+  revisionFormulario:null, confirmarCierre:null };
+function toast(texto){
+  var t=$("#toast"); t.textContent=texto; t.classList.remove("oculto");
+  clearTimeout(t._timer); t._timer=setTimeout(function(){t.classList.add("oculto")},4200);
 }
-
-/* ---- Pantallas ---- */
-function Inicio({setRol, st}){
-  return <div className="max-w-md mx-auto text-center py-10">
-    <h1 className="text-5xl font-bold text-metal mb-2">LA CERRAJERÍA</h1>
-    <p className="text-grisu mb-8">Ventas de mostrador, salidas a domicilio y comisiones que se liquidan solas cada quincena.</p>
-    <Aviso/>
-    <p className="titulos text-xl mb-3 text-metal">¿Quién atiende hoy?</p>
-    {[['vendedor','VENDEDOR DE MOSTRADOR','Registrá ventas de copias, cerraduras e insumos.'],
-      ['tecnico','TÉCNICO A DOMICILIO','Cargá salidas a domicilio y mirá cuánto te toca.'],
-      ['encargado','ENCARGADO','Devoluciones, reglas, anticipos y cierre de quincena.']].map(([rol,t,d])=>
-      <button key={rol} onClick={()=>setRol(rol)} className="w-full mb-3 bg-white hover:bg-bronce/10 border border-grisu/30 rounded-lg px-4 py-4 text-left shadow">
-        <div className="titulos text-2xl text-metal">{t}</div><div className="text-sm text-grisu">{d}</div>
-      </button>)}
-  </div>;
+function mensaje(tipo,texto){ UI.mensaje={tipo:tipo,texto:texto}; }
+function pillEstado(estado){
+  var clase={"Registrada":"verde","En revisión":"ambar","Anulada":"rojo","Devuelta":"rojo",
+    "Liquidada":"azul","Abierta":"verde","Cerrada":"metal","Pendiente":"ambar","Pagada":"verde",
+    "Aplicado":"verde","Rechazado":"rojo","Rechazada":"rojo","Aprobada":"verde","Anulado":"gris"}[estado]||"gris";
+  return '<span class="pill '+clase+'">'+esc(estado)+"</span>";
 }
+var ICONO_LLAVE='<svg class="llave-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="14" r="5"/><path d="M11.5 10.5 21 1M17 5l3 3M14.5 7.5l2.5 2.5"/></svg>';
 
-function NuevaOperacion({st, setSt, persona, aviso}){
-  const [items, setItems] = useState([{itemId:'cop-comun', cant:1}]);
-  const [descuento, setDescuento] = useState(0);
-  const [borrador, setBorrador] = useState(null);
-  const total = items.reduce((s,it)=>{ const a=CATALOGO.find(x=>x.id===it.itemId); return s + Math.round(a.precio*it.cant*(1-descuento/100)); },0);
-  const reg = () => {
-    const q = st.quincenas.find(q=>q.periodo===quincenaDe(new Date().toISOString().slice(0,10)) && !q.cerrada);
-    if (!q) return aviso('No hay quincena abierta para hoy.');
-    if (descuento > st.reglas.descuentoRevision) return aviso('El descuento no puede superar el 15%.');
-    const op = { id:'op-'+Date.now(), nro: st.operaciones.reduce((m,o)=>Math.max(m,o.nro),0)+1, fecha:new Date().toISOString().slice(0,10),
-      hora:new Date().toTimeString().slice(0,5), linea:CATALOGO.find(a=>a.id===items[0].itemId).linea, items:[...items], descuento,
-      total, personaId:persona.id, estado: descuento>st.reglas.descuentoMax?'En revisión':'Registrada', reglasUsadas:{...st.reglas}, archivada:false };
-    const nuevo = {...st, revision: st.revision+1, operaciones:[...st.operaciones, op]};
-    if (!guardarEstado(nuevo)) { setBorrador(op); return aviso('No se pudo guardar. Tu carga sigue acá para reintentar.'); }
-    setSt(nuevo); setItems([{itemId:'cop-comun',cant:1}]); setDescuento(0); setBorrador(null);
-    aviso(`Venta registrada: ${fmt(total)}` + (op.estado==='En revisión'?' · Quedó En revisión, esperando al encargado.':''));
-  };
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Nueva operación · mostrador</h2>
-    {borrador && <div className="bg-rojo/10 text-rojo rounded px-3 py-2 mb-3 text-sm">Falló el guardado anterior. Borrador conservado (nº {borrador.nro}); al registrar sale con el mismo número.</div>}
-    <div className="bg-white rounded shadow p-4 space-y-3">
-      {items.map((it,i)=>
-        <div key={i} className="flex gap-2 items-center">
-          <select className="flex-1 border rounded px-2 py-2" value={it.itemId} onChange={e=>{const c=[...items]; c[i]={itemId:e.target.value, cant:it.cant}; setItems(c);}}>
-            {CATALOGO.map(a=><option key={a.id} value={a.id}>{a.nombre} — {fmt(a.precio)}</option>)}
-          </select>
-          <input type="number" min="1" className="w-20 border rounded px-2 py-2" value={it.cant} onChange={e=>{const c=[...items]; c[i].cant=Math.max(1,+e.target.value||1); setItems(c);}}/>
-          {items.length>1 && <button onClick={()=>setItems(items.filter((_,j)=>j!==i))} className="text-rojo px-2">✕</button>}
-        </div>)}
-      <button onClick={()=>setItems([...items,{itemId:'cop-comun',cant:1}])} className="text-verde text-sm font-semibold">+ Agregar ítem</button>
-      <div className="flex items-center gap-2">
-        <label className="text-sm">Descuento %</label>
-        <input type="number" min="0" max="15" className="w-24 border rounded px-2 py-2" value={descuento} onChange={e=>setDescuento(Math.min(15,Math.max(0,+e.target.value||0)))}/>
-        {descuento>st.reglas.descuentoMax && descuento<=st.reglas.descuentoRevision && <span className="text-bronce text-sm font-semibold">Va a quedar En revisión</span>}
-      </div>
-      <div className="flex justify-between items-center border-t pt-3">
-        <span className="titulos text-2xl">TOTAL</span><span className="importe text-3xl text-metal">{fmt(total)}</span>
-      </div>
-      <button onClick={reg} className="w-full bg-verde text-white rounded py-3 titulos text-xl">Registrar venta</button>
-    </div>
-  </div>;
+function render(){
+  var app=$("#app");
+  var valoresForm=null;
+  if(UI.rol&&UI.ultimaVista===UI.vista){
+    valoresForm={};
+    $$("#vista input[id], #vista select[id], #vista textarea[id]").forEach(function(el){
+      if(el.id!=="importar-texto")
+        valoresForm[el.id]=el.type==="checkbox"?el.checked:el.value;
+    });
+  }
+  if(!UI.rol){ app.innerHTML=vistaInicio(); enlazarInicio(); return; }
+  app.innerHTML=cabecera()+'<main><div class="wrap" id="vista"></div></main>';
+  enlazarCabecera();
+  var v=$("#vista");
+  var html="";
+  if(UI.mensaje) html+='<div class="msg '+UI.mensaje.tipo+'" role="status">'+esc(UI.mensaje.texto)+"</div>";
+  if(borradorPendiente) html+='<div class="msg error"><b>Borrador sin guardar.</b> '+
+    'El comando «'+esc(borradorPendiente.comando.id)+'» quedó listo para reintentar con el mismo id. '+
+    '<button class="btn chico oro" id="btn-reintentar" type="button">Reintentar guardado</button></div>';
+  var vistas={ panel:vistaPanel, venta:vistaVenta, orden:vistaOrden, operaciones:vistaOperaciones,
+    devoluciones:vistaDevoluciones, reglas:vistaReglas, anticipos:vistaAnticipos,
+    liquidaciones:vistaLiquidaciones, metricas:vistaMetricas, equipo:vistaEquipo,
+    datos:vistaDatos };
+  html+=(vistas[UI.vista]||vistaPanel)();
+  v.innerHTML=html;
+  UI.mensaje=null;
+  var btnR=$("#btn-reintentar");
+  if(btnR) btnR.addEventListener("click",function(){
+    simularFalloGuardado=false;
+    var b=borradorPendiente; if(!b) return;
+    var r=ejecutarComando(b.comando,b.aplicar);
+    if(r.ok){ toast(r.resultado); renovarBorradores(); }
+    else mensaje("error",r.error);
+    render();
+  });
+  var enlazadores={ venta:enlazarVenta, orden:enlazarOrden, operaciones:enlazarOperaciones,
+    devoluciones:enlazarDevoluciones, reglas:enlazarReglas, anticipos:enlazarAnticipos,
+    liquidaciones:enlazarLiquidaciones, metricas:enlazarMetricas, equipo:enlazarEquipo,
+    datos:enlazarDatos,
+    panel:enlazarPanel };
+  if(enlazadores[UI.vista]) enlazadores[UI.vista]();
+  if(valoresForm){
+    Object.keys(valoresForm).forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      if(el.type==="checkbox") el.checked=!!valoresForm[id];
+      else if(el.tagName==="SELECT"){
+        var existe=Array.prototype.some.call(el.options,function(op){return op.value===valoresForm[id]});
+        if(existe) el.value=valoresForm[id];
+      } else el.value=valoresForm[id];
+      if(/^(venta-descuento|orden-mano|orden-materiales|orden-franja|orden-fecha|dev-operacion|dev-tipo|dev-monto)$/.test(id))
+        el.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+  }
+  var mismaVista=UI.ultimaVista===UI.vista;
+  UI.ultimaVista=UI.vista;
+  if(!mismaVista) window.scrollTo(0,0);
 }
-
-function NuevaOrden({st, setSt, persona, aviso}){
-  const [f, setF] = useState({tipo:'Apertura de puerta', barrio:'Centro', franja:'Diurna', manoObra:30000, materiales:0, hora:new Date().toTimeString().slice(0,5)});
-  const hoy = new Date().toISOString().slice(0,10);
-  const noct = f.franja==='Nocturna' || new Date(hoy+'T12:00:00').getDay()===0;
-  const com = Math.round(f.manoObra * (st.reglas.pctDomicilio + (noct? st.reglas.pctNocturnoExtra:0))/100);
-  const total = f.manoObra + f.materiales;
-  const guardar = () => {
-    const q = st.quincenas.find(q=>q.periodo===quincenaDe(hoy));
-    if (q && q.cerrada) return aviso('Esta quincena ya está cerrada.');
-    const od = { id:'od-'+Date.now(), nro: st.ordenes.reduce((m,o)=>Math.max(m,o.nro),0)+1, fecha:hoy, hora:f.hora, tipo:f.tipo, barrio:f.barrio,
-      franja:f.franja, manoObra:+f.manoObra, materiales:+f.materiales, tecnicoId:persona.id, estado:'Registrada', reglasUsadas:{...st.reglas}, archivada:false };
-    const nuevo = {...st, revision: st.revision+1, ordenes:[...st.ordenes, od]};
-    if (!guardarEstado(nuevo)) return aviso('No se pudo guardar; la orden sigue en el formulario.');
-    setSt(nuevo); aviso(`Te tocan ${fmt(com)} por esta orden.`);
-  };
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Nueva orden a domicilio</h2>
-    <div className="bg-white rounded shadow p-4 space-y-3">
-      <select className="w-full border rounded px-2 py-2" value={f.tipo} onChange={e=>setF({...f,tipo:e.target.value})}>
-        {TIPOS_DOMICILIO.map(t=><option key={t}>{t}</option>)}
-      </select>
-      <div className="flex gap-2">
-        <input className="flex-1 border rounded px-2 py-2" placeholder="Barrio" value={f.barrio} onChange={e=>setF({...f,barrio:e.target.value})}/>
-        <select className="border rounded px-2 py-2" value={f.franja} onChange={e=>setF({...f,franja:e.target.value})}>
-          <option>Diurna</option><option>Nocturna</option>
-        </select>
-      </div>
-      <div className="flex gap-2">
-        <div><label className="text-xs text-grisu block">Mano de obra</label>
-        <input type="number" className="border rounded px-2 py-2 w-40" value={f.manoObra} onChange={e=>setF({...f,manoObra:+e.target.value||0})}/></div>
-        <div><label className="text-xs text-grisu block">Materiales</label>
-        <input type="number" className="border rounded px-2 py-2 w-40" value={f.materiales} onChange={e=>setF({...f,materiales:+e.target.value||0})}/></div>
-      </div>
-      <p className="text-sm text-grisu">La comisión sale solo de la mano de obra, nunca de los materiales.{noct?' Franja nocturna o domingo: +5 puntos.':''}</p>
-      <div className="flex justify-between items-center border-t pt-3">
-        <span className="titulos text-2xl">TOTAL</span><span className="importe text-3xl text-metal">{fmt(total)}</span>
-      </div>
-      <div className="bg-verde/10 text-verde rounded px-3 py-2 titulos text-2xl">Te tocan {fmt(com)} por esta orden</div>
-      <button onClick={guardar} className="w-full bg-verde text-white rounded py-3 titulos text-xl">Guardar orden</button>
-    </div>
-  </div>;
+function renovarBorradores(){
+  UI.borradores={ venta:uid("cmd-venta"), orden:uid("cmd-orden"),
+    devolucion:uid("cmd-dev"), anticipo:uid("cmd-ant"), reglas:uid("cmd-reg") };
+  UI.revisionFormulario=S.revision;
 }
+function irA(vista){ UI.vista=vista; UI.revisionFormulario=S.revision; render(); }
 
-function MisOperaciones({st, persona}){
-  const ops = st.operaciones.filter(o=>o.personaId===persona.id && !o.archivada).sort((a,b)=>b.nro-a.nro);
-  const ods = st.ordenes.filter(o=>o.tecnicoId===persona.id && !o.archivada).sort((a,b)=>b.nro-a.nro);
-  const comOp = ops.filter(o=>o.estado==='Registrada'||o.estado==='Liquidada').reduce((s,o)=>s+comisionVenta(o),0);
-  const comOd = ods.filter(o=>o.estado==='Registrada'||o.estado==='Liquidada').reduce((s,o)=>s+comisionOrden(o),0);
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-2">Mis operaciones</h2>
-    <div className="bg-metal text-fondo rounded p-4 mb-4 flex justify-between items-center">
-      <span className="titulos text-xl">Comisión acumulada</span><span className="importe text-3xl text-bronce">{fmt(comOp+comOd)}</span>
-    </div>
-    <TablaOps ops={ops} comisionFn={comisionVenta}/>
-    <h3 className="titulos text-2xl mt-6 mb-2 text-metal">Órdenes a domicilio</h3>
-    <TablaOps ops={ods} comisionFn={comisionOrden}/>
-  </div>;
+/* ---------- inicio ---------- */
+function vistaInicio(){
+  return '<div class="inicio"><div class="wrap">'+
+    '<p class="cond" style="color:var(--bronce);font-size:1.15rem;letter-spacing:.14em;margin:0">LA CERRAJERÍA · CENTRO DE CÓRDOBA</p>'+
+    '<h1 class="marca">Ventas y<br>comisiones<br><span class="oro">de llaves</span></h1>'+
+    '<p class="sub">Registrá ventas de mostrador y salidas a domicilio, y liquidá las comisiones de vendedores y técnicos por quincena.</p>'+
+    '<div class="aviso-local"><span aria-hidden="true" style="font-size:1.3rem">⚠</span><div>'+
+      '<b>Acceso local sin verificación de identidad.</b> Elegís un rol y entrás sin contraseña. '+
+      'Los datos se guardan solo en este dispositivo (localStorage) y la primera vez se cargan datos sintéticos de ejemplo.'+
+    '</div></div>'+
+    (ERROR_CARGA
+      ? '<div class="msg error"><b>La copia guardada en este navegador no es válida:</b> '+esc(ERROR_CARGA)+
+        ' No se restauró nada ni se resembró automáticamente. Podés descargar la copia cruda para revisarla '+
+        'o restablecer los datos semilla (reemplaza solo la clave de esta app).'+
+        '<div class="fila-btns" style="margin-top:11px">'+
+        '<button type="button" class="btn suave chico" id="btn-descargar-cruda">Descargar copia cruda</button>'+
+        '<button type="button" class="btn rojo chico" id="btn-restablecer-inicio">Restablecer datos semilla</button></div></div>'
+      : "")+
+    '<h2 class="cond" style="text-transform:uppercase;font-size:1.5rem;margin:0 0 13px">¿Cómo entrás?</h2>'+
+    '<div class="roles">'+
+      tarjetaRol("vendedor","Vendedor de mostrador","Cargá ventas de copias, cerraduras e insumos y mirá tu comisión acumulada.")+
+      tarjetaRol("tecnico","Técnico a domicilio","Guardá tus órdenes, con franja diurna o nocturna, y sabé cuánto te toca por cada una.")+
+      tarjetaRol("encargado","Encargado","Devoluciones, reglas de comisión, anticipos, cierre de quincena y métricas.")+
+    '</div>'+
+    '<p class="pie">Quincena actual: <b>'+esc(etiquetaQuincena(quincenaActualId()))+'</b> · Revisión de datos '+S.revision+' · '+S.entidades.operaciones.length+' operaciones y '+S.entidades.ordenes.length+' órdenes cargadas.</p>'+
+  '</div></div>';
 }
-
-function Devoluciones({st, setSt, aviso}){
-  const [f, setF] = useState({refId:'', tipo:'parcial', pct:50, motivo:''});
-  const hacer = () => {
-    if (!f.refId) return aviso('Elegí una operación.');
-    const op = st.operaciones.find(o=>o.id===f.refId) || st.ordenes.find(o=>o.id===f.refId);
-    const qOp = st.quincenas.find(q=>q.periodo===quincenaDe(op.fecha));
-    const dev = { id:'dev-'+Date.now(), refId:f.refId, tipo:f.tipo, pct: f.tipo==='total'?100:+f.pct, motivo:f.motivo||'Devolución', fecha:new Date().toISOString().slice(0,10), enQuincenaCerrada: qOp? qOp.cerrada:false };
-    if (f.tipo==='total') { if (op.items) op.estado='Devuelta'; else op.estado='Devuelta'; }
-    const nuevo = {...st, revision: st.revision+1, devoluciones:[...st.devoluciones, dev], operaciones:[...st.operaciones]};
-    if (!guardarEstado(nuevo)) return aviso('No se pudo guardar la devolución.');
-    setSt(nuevo);
-    aviso(qOp && qOp.cerrada ? 'Devolución sobre quincena cerrada: se descuenta en la próxima quincena abierta.' : 'Devolución registrada: resta comisión en esta quincena.');
-  };
-  const activas = [...st.operaciones, ...st.ordenes].filter(o=>!o.archivada && o.estado!=='Anulada');
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Devoluciones</h2>
-    <div className="bg-white rounded shadow p-4 space-y-3">
-      <select className="w-full border rounded px-2 py-2" value={f.refId} onChange={e=>setF({...f,refId:e.target.value})}>
-        <option value="">Elegir operación u orden…</option>
-        {activas.map(o=><option key={o.id} value={o.id}>#{o.nro} · {o.fecha} · {o.items?'venta':'domicilio'}</option>)}
-      </select>
-      <div className="flex gap-2 items-center">
-        <select className="border rounded px-2 py-2" value={f.tipo} onChange={e=>setF({...f,tipo:e.target.value})}><option value="parcial">Parcial</option><option value="total">Total</option></select>
-        {f.tipo==='parcial' && <input type="number" min="1" max="99" className="border rounded px-2 py-2 w-24" value={f.pct} onChange={e=>setF({...f,pct:+e.target.value||0})}/>}
-        <span className="text-sm text-grisu">% de la comisión</span>
-      </div>
-      <input className="w-full border rounded px-2 py-2" placeholder="Motivo" value={f.motivo} onChange={e=>setF({...f,motivo:e.target.value})}/>
-      <button onClick={hacer} className="w-full bg-verde text-white rounded py-3 titulos text-xl">Registrar devolución</button>
-    </div>
-    <h3 className="titulos text-2xl mt-6 mb-2">Historial de devoluciones</h3>
-    {st.devoluciones.length? <ul className="bg-white rounded shadow divide-y text-sm">
-      {st.devoluciones.map(d=><li key={d.id} className="px-3 py-2 flex justify-between">
-        <span>#{d.refId} · {d.tipo==='total'?'Total':d.pct+'%'} · {d.motivo}</span>
-        <span className={d.enQuincenaCerrada?'text-bronce font-semibold':'text-grisu'}>{d.enQuincenaCerrada?'Ajuste en quincena siguiente':'En su quincena'}</span></li>)}
-    </ul> : <p className="text-grisu italic py-4 text-center">Sin devoluciones registradas.</p>}
-  </div>;
+function tarjetaRol(rol,titulo,desc){
+  return '<button type="button" class="rol-card" data-rol="'+rol+'">'+ICONO_LLAVE+
+    '<h2>'+titulo+'</h2><p>'+desc+'</p><span class="entrar">Entrar →</span></button>';
+}
+function descargar(nombre,contenido,tipo){
+  var blob=new Blob([contenido],{type:tipo||"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function enlazarInicio(){
+  var btnCruda=$("#btn-descargar-cruda");
+  if(btnCruda) btnCruda.addEventListener("click",function(){
+    descargar("la-cerrajeria-copia-cruda.json",COPIA_CRUDA||""); });
+  var btnReset=$("#btn-restablecer-inicio");
+  if(btnReset) btnReset.addEventListener("click",function(){
+    if(this.getAttribute("data-confirmar")!=="1"){
+      this.setAttribute("data-confirmar","1");
+      this.textContent="¿Seguro? Tocá de nuevo para restablecer"; return;
+    }
+    S=crearSemilla();
+    try{ persistir(S); ERROR_CARGA=null; COPIA_CRUDA=null; }
+    catch(err){ toast("No se pudo guardar la semilla: "+err.message); }
+    render();
+  });
+  $$("[data-rol]").forEach(function(b){ b.addEventListener("click",function(){
+    UI.rol=b.getAttribute("data-rol");
+    var candidatas=S.entidades.personas.filter(function(p){return p.rol===UI.rol&&!p.archivada});
+    UI.personaId=candidatas[0].id;
+    UI.vista=UI.rol==="vendedor"?"venta":(UI.rol==="tecnico"?"orden":"panel");
+    UI.quincenaSel=quincenaActualId(); UI.quincenaMetricas=quincenaActualId();
+    renovarBorradores(); render();
+  })});
 }
 
-function Reglas({st, setSt, aviso}){
-  const [r, setR] = useState({...st.reglas});
-  const campos = [['copiaComun','Copia común $'],['copiaDoble','Copia doble paleta $'],['copiaSeguridad','Copia seguridad $'],['copiaCodificada','Copia codificada $'],
-    ['pctCerraduras','Cerraduras %'],['pctInsumos','Insumos %'],['pctDomicilio','Domicilio % mano de obra'],['pctNocturnoExtra','Recargo nocturno/domingo +pts'],['descuentoMax','Descuento máx %'],['descuentoRevision','Descuento con revisión %']];
-  const guardar = () => {
-    const nuevo = {...st, revision: st.revision+1, reglas:{...r}};
-    if (!guardarEstado(nuevo)) return aviso('No se pudieron guardar las reglas.');
-    setSt(nuevo); aviso('Reglas guardadas. Afectan solo a operaciones futuras.');
-  };
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-1">Reglas de comisión</h2>
-    <p className="bg-yellow-100 border border-yellow-400 text-yellow-900 rounded px-3 py-2 text-sm mb-4 inline-block">⚠ Afecta solo a operaciones futuras</p>
-    <div className="bg-white rounded shadow p-4 grid grid-cols-2 gap-3">
-      {campos.map(([k,l])=><div key={k}><label className="text-xs text-grisu">{l}</label>
-        <input type="number" className="w-full border rounded px-2 py-2" value={r[k]} onChange={e=>setR({...r,[k]:+e.target.value||0})}/></div>)}
-      <button onClick={guardar} className="col-span-2 bg-verde text-white rounded py-3 titulos text-xl">Guardar reglas</button>
-    </div>
-  </div>;
+/* ---------- cabecera y navegación ---------- */
+function pestanas(){
+  var enRevision=S.entidades.operaciones.filter(function(o){return o.estado==="En revisión"}).length;
+  var todas=[
+    ["panel","Panel",null],["venta","Nueva operación",["vendedor","encargado"]],
+    ["orden","Orden a domicilio",["tecnico","encargado"]],
+    ["operaciones","Mis operaciones",null],
+    ["devoluciones","Devoluciones",["encargado"]],
+    ["reglas","Reglas",["encargado"]],
+    ["anticipos","Anticipos",["encargado"]],
+    ["liquidaciones","Liquidaciones",["encargado"]],
+    ["metricas","Métricas",null],["equipo","Equipo",["encargado"]],
+    ["datos","Datos y respaldo",["encargado"]]
+  ];
+  return todas.filter(function(t){return !t[2]||t[2].indexOf(UI.rol)>=0})
+    .map(function(t){
+      var badge=(t[0]==="operaciones"&&enRevision&&UI.rol==="encargado")
+        ?'<span class="badge">'+enRevision+"</span>":"";
+      return '<button type="button" data-vista="'+t[0]+'" class="'+
+        (UI.vista===t[0]?"activa":"")+'">'+t[1]+badge+"</button>";
+    }).join("");
+}
+function cabecera(){
+  var delRol=S.entidades.personas.filter(function(p){return p.rol===UI.rol&&!p.archivada});
+  var rolNombre={vendedor:"Vendedor de mostrador",tecnico:"Técnico a domicilio",encargado:"Encargado"}[UI.rol];
+  return '<header class="app"><div class="wrap"><div class="head-row">'+
+    '<div class="head-marca">La <span class="oro">Cerrajería</span>'+
+      '<small>Ventas y comisiones · quincena '+esc(etiquetaQuincena(quincenaActualId()))+'</small></div>'+
+    '<div class="sesion"><span class="rol-chip">'+esc(rolNombre)+'</span>'+
+      (delRol.length>1
+        ? '<label class="oculto" for="sel-persona">Persona</label><select id="sel-persona" aria-label="Persona">'+
+          delRol.map(function(p){return '<option value="'+p.id+'"'+(p.id===UI.personaId?" selected":"")+">"+esc(p.nombre)+"</option>"}).join("")+"</select>"
+        : '<span style="font-weight:800">'+esc(nombrePersona(UI.personaId))+"</span>")+
+      '<button type="button" class="btn suave chico" id="btn-salir">Cambiar rol</button>'+
+    '</div></div><nav class="tabs" aria-label="Secciones">'+pestanas()+"</nav></div></header>";
+}
+function enlazarCabecera(){
+  $$("nav.tabs [data-vista]").forEach(function(b){
+    b.addEventListener("click",function(){ irA(b.getAttribute("data-vista")); }); });
+  $("#btn-salir").addEventListener("click",function(){ UI.rol=null; UI.personaId=null; render(); });
+  var sel=$("#sel-persona");
+  if(sel) sel.addEventListener("change",function(){ UI.personaId=sel.value; render(); });
 }
 
-function Anticipos({st, setSt, aviso}){
-  const [f, setF] = useState({personaId:'p1', monto:10000});
-  const agregar = () => {
-    const a = { id:'ant-'+Date.now(), personaId:f.personaId, monto:+f.monto, fecha:new Date().toISOString().slice(0,10), aplicado:false };
-    const nuevo = {...st, revision: st.revision+1, anticipos:[...st.anticipos, a]};
-    if (!guardarEstado(nuevo)) return aviso('No se pudo guardar el anticipo.');
-    setSt(nuevo); aviso('Anticipo registrado: se descuenta completo en la primera liquidación que se cierre.');
-  };
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Anticipos</h2>
-    <div className="bg-white rounded shadow p-4 space-y-3">
-      <select className="w-full border rounded px-2 py-2" value={f.personaId} onChange={e=>setF({...f,personaId:e.target.value})}>
-        {st.personas.filter(p=>p.rol!=='encargado').map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
-      </select>
-      <input type="number" className="w-full border rounded px-2 py-2" value={f.monto} onChange={e=>setF({...f,monto:+e.target.value||0})}/>
-      <button onClick={agregar} className="w-full bg-verde text-white rounded py-3 titulos text-xl">Registrar anticipo</button>
-    </div>
-    {st.anticipos.length? <ul className="bg-white rounded shadow divide-y text-sm mt-4">
-      {st.anticipos.map(a=><li key={a.id} className="px-3 py-2 flex justify-between">
-        <span>{st.personas.find(p=>p.id===a.personaId)?.nombre} · {a.fecha}</span><span className="importe">{fmt(a.monto)}</span></li>)}
-    </ul> : <p className="text-grisu italic py-4 text-center">Sin anticipos.</p>}
-  </div>;
+/* ---------- métricas compartidas ---------- */
+function resumenQuincena(qid){
+  var e=S.entidades, porLinea={}, facturacion=0, comisiones=0;
+  Object.keys(LINEAS).forEach(function(l){porLinea[l]={facturacion:0,comision:0,cantidad:0}});
+  e.operaciones.forEach(function(o){
+    if(o.quincenaId!==qid||o.estado==="Anulada"||o.estado==="En revisión"||o.estado==="Devuelta") return;
+    var neto=o.total-o.devueltoAcumulado;
+    porLinea[o.linea].facturacion+=neto;
+    porLinea[o.linea].comision+=o.comisionNeta;
+    porLinea[o.linea].cantidad++;
+    facturacion+=neto; comisiones+=o.comisionNeta;
+  });
+  var nocturnas=0, totalOrdenes=0;
+  e.ordenes.forEach(function(o){
+    if(o.quincenaId!==qid||o.estado==="Anulada") return;
+    porLinea.domicilio.facturacion+=o.total;
+    porLinea.domicilio.comision+=o.comisionNeta;
+    porLinea.domicilio.cantidad++;
+    facturacion+=o.total; comisiones+=o.comisionNeta;
+    totalOrdenes++; if(o.recargo) nocturnas++;
+  });
+  var opsValidas=e.operaciones.filter(function(o){return o.quincenaId===qid&&
+    (o.estado==="Registrada"||o.estado==="Liquidada")});
+  var factMostrador=opsValidas.reduce(function(s,o){return s+o.total-o.devueltoAcumulado},0);
+  return { porLinea:porLinea, facturacion:facturacion, comisiones:comisiones,
+    ticketMostrador:opsValidas.length? factMostrador/opsValidas.length:null,
+    ticketDomicilio:totalOrdenes? porLinea.domicilio.facturacion/totalOrdenes:null,
+    nocturnas:nocturnas, totalOrdenes:totalOrdenes,
+    cantOperaciones:opsValidas.length };
+}
+function selectorQuincena(idSel, valor){
+  return '<select id="'+idSel+'" aria-label="Quincena">'+
+    S.entidades.quincenas.slice().reverse().map(function(q){
+      return '<option value="'+q.id+'"'+(q.id===valor?" selected":"")+">"+
+        esc(q.etiqueta)+" — "+q.estado+"</option>"; }).join("")+"</select>";
 }
 
-function Liquidaciones({st, setSt, aviso}){
-  const Ls = useMemo(()=>liquidacionesDe(st), [st]);
-  const porQ = {};
-  for (const k in Ls){ const L=Ls[k]; (porQ[L.quincenaId] = porQ[L.quincenaId]||[]).push(L); }
-  const qs = [...st.quincenas].sort((a,b)=>quincenaOrden(b.periodo)-quincenaOrden(a.periodo));
-  const cerrar = (qid) => {
-    const q = st.quincenas.find(q=>q.id===qid);
-    if (q.cerrada) return aviso('Esta quincena ya está cerrada.');
-    // aplicar anticipos de personas de esa quincena y arrastre de saldos
-    const nuevo = {...st, revision: st.revision+1, quincenas: st.quincenas.map(x=>x.id===qid?{...x, cerrada:true}:x),
-      anticipos: st.anticipos.map(a=> (!a.aplicado && a.fecha<=q.hasta)?{...a, aplicado:true}:a)};
-    if (!guardarEstado(nuevo)) return aviso('No se pudo cerrar la quincena.');
-    setSt(nuevo); aviso(`Quincena ${q.periodo} cerrada. No se puede deshacer.`);
-  };
-  const pagar = (qid, pid) => {
-    const nuevo = {...st, revision: st.revision+1, pagos: [...(st.pagos||[]), {quincenaId:qid, personaId:pid, fecha:new Date().toISOString().slice(0,10)}]};
-    if (!guardarEstado(nuevo)) return aviso('No se pudo marcar como pagada.');
-    setSt(nuevo);
-  };
-  const pagado = (qid,pid) => (st.pagos||[]).some(p=>p.quincenaId===qid && p.personaId===pid);
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Liquidaciones por quincena</h2>
-    {qs.map(q=><div key={q.id} className="bg-white rounded shadow mb-4">
-      <div className="flex justify-between items-center px-4 py-3 border-b">
-        <span className="titulos text-2xl text-metal">{q.periodo}</span>
-        <span className={`text-sm font-semibold ${q.cerrada?'text-rojo':'text-verde'}`}>{q.cerrada?'Cerrada':'Abierta'}</span>
-      </div>
-      {!q.cerrada || true ? <table className="w-full text-sm"><thead><tr className="text-left text-grisu">
-        <th className="px-3 py-1">Persona</th><th className="px-3 py-1 text-right">Bruto</th><th className="px-3 py-1 text-right">Devol.</th>
-        <th className="px-3 py-1 text-right">Anticipo</th><th className="px-3 py-1 text-right">Neto</th><th className="px-3 py-1"></th></tr></thead>
-        <tbody>
-        {(porQ[q.id]||[]).filter(L=>L.bruto||L.devoluciones||L.anticipos).map(L=>
-          <tr key={L.personaId} className="border-t">
-            <td className="px-3 py-2">{st.personas.find(p=>p.id===L.personaId)?.nombre}</td>
-            <td className="px-3 py-2 importe">{fmt(L.bruto)}</td>
-            <td className="px-3 py-2 importe text-rojo">{L.devoluciones?('-'+fmt(L.devoluciones)):'—'}</td>
-            <td className="px-3 py-2 importe text-rojo">{L.anticipos?('-'+fmt(L.anticipos)):'—'}</td>
-            <td className="px-3 py-2 importe text-verde">{fmt(L.neto)}</td>
-            <td className="px-3 py-2 text-right">
-              {q.cerrada && (pagado(q.id,L.personaId)? <span className="text-verde font-semibold">Pagada</span>
-                : <button onClick={()=>pagar(q.id,L.personaId)} className="text-sm bg-metal text-fondo rounded px-2 py-1">Marcar como Pagada</button>)}
-            </td>
-          </tr>)}
-        </tbody></table> : null}
-      <div className="px-4 py-3">
-        {!q.cerrada
-          ? <button onClick={()=>cerrar(q.id)} className="bg-rojo text-white rounded px-4 py-2 titulos text-lg">Cerrar quincena</button>
-          : <div><span className="text-rojo text-sm font-semibold">Esta quincena ya está cerrada.</span>
-             {q.cerrada && (porQ[q.id]||[]).some(L=>L.bruto||L.neto) && <span className="text-grisu text-xs block mt-1">Concilia con el panel: {(porQ[q.id]||[]).reduce((s,L)=>s+L.bruto,0)=== (porQ[q.id]||[]).reduce((s,L)=>s+L.bruto,0)?'✓':'✗'} suma de liquidaciones.</span>}</div>}
-      </div>
-    </div>)}
-  </div>;
+/* ---------- panel ---------- */
+function vistaPanel(){
+  var qid=quincenaActualId(), r=resumenQuincena(qid);
+  var q=S.entidades.quincenas.filter(function(x){return x.id===qid})[0];
+  var filas=filasLiquidacion(S,qid);
+  var miFila=filas.filter(function(f){return f.personaId===UI.personaId})[0];
+  var sumaNetos=filas.reduce(function(s,f){return s+f.neto},0);
+  var comEnLiquidaciones=filas.reduce(function(s,f){
+    return s+f.comisionMostrador+f.comisionDomicilio},0);
+  var diferenciaConciliacion=r.comisiones-comEnLiquidaciones;
+  var enRevision=S.entidades.operaciones.filter(function(o){return o.estado==="En revisión"});
+  var anticiposPend=S.entidades.anticipos.filter(function(a){return a.estado==="Pendiente"});
+  var html='<h2 class="titulo">Panel de la quincena</h2>'+
+    '<p class="bajada">Quincena <b>'+esc(etiquetaQuincena(qid))+'</b> '+(q?pillEstado(q.estado):"")+
+    ' · Hola, <b>'+esc(nombrePersona(UI.personaId))+'</b>.</p>';
+  if(q&&q.estado==="Cerrada")
+    html+='<div class="msg aviso">Esta quincena ya está cerrada. Las operaciones nuevas deben cargarse con fecha de una quincena abierta.</div>';
+  html+='<div class="kpis">'+
+    kpi("Facturación","",fmt$(r.facturacion),r.cantOperaciones+" ventas · "+r.totalOrdenes+" domicilios")+
+    kpi("Comisiones devengadas","verde",fmt$(r.comisiones),
+        r.facturacion? fmtPct(r.comisiones/r.facturacion*100)+" de la facturación":"Sin datos")+
+    kpi("Órdenes nocturnas / domingo","metal",String(r.nocturnas),
+        r.totalOrdenes? fmtPct(r.nocturnas/r.totalOrdenes*100)+" de los domicilios":"Sin datos")+
+    kpi("En revisión","rojo",String(enRevision.length),
+        enRevision.length?"Descuentos mayores al "+S.entidades.reglas.descuentoRevisionPct+"%":"Nada pendiente")+
+  '</div>';
+  if(miFila&&UI.rol!=="encargado"){
+    html+='<div class="te-tocan" style="margin-bottom:16px"><div>'+
+      '<div class="cond" style="font-size:1.3rem;text-transform:uppercase">Tu liquidación estimada</div>'+
+      '<div style="color:#C8CDD2;font-size:.93rem">Comisiones '+fmt$(miFila.comisionMostrador+miFila.comisionDomicilio)+
+      (miFila.ajustes?" · ajustes "+fmt$(miFila.ajustes):"")+
+      (miFila.anticipos?" · anticipos −"+fmt$(miFila.anticipos):"")+
+      (miFila.saldoAnterior?" · saldo anterior −"+fmt$(miFila.saldoAnterior):"")+
+      '</div></div><div class="monto">'+fmt$(miFila.neto)+'</div></div>';
+  }
+  html+='<div class="grid2"><section class="card"><h3>Facturación por línea</h3><div class="planilla">'+
+    Object.keys(LINEAS).map(function(l){
+      var d=r.porLinea[l];
+      return '<div class="fila"><div><span class="nombre">'+LINEAS[l]+'</span>'+
+        '<div class="detalle">'+d.cantidad+' operaciones · comisión '+fmt$(d.comision)+
+        ' ('+(d.facturacion?fmtPct(d.comision/d.facturacion*100):"Sin datos")+')</div></div>'+
+        '<div class="monto grande">'+fmt$(d.facturacion)+'</div></div>';
+    }).join("")+
+    '<div class="fila total"><div class="nombre">Total quincena</div>'+
+    '<div class="monto grande oro">'+fmt$(r.facturacion)+'</div></div></div></section>';
+  html+='<section class="card"><h3>Conciliación con liquidaciones</h3><div class="planilla">'+
+    filas.map(function(f){
+      return '<div class="fila"><div><span class="nombre">'+esc(nombrePersona(f.personaId))+'</span>'+
+        '<div class="detalle">'+f.cantOperaciones+' ventas · '+f.cantOrdenes+' domicilios'+
+        (f.anticipos?' · anticipo −'+fmt$(f.anticipos):"")+
+        (f.saldoArrastrado?' · saldo a la siguiente '+fmt$(f.saldoArrastrado):"")+
+        '</div></div><div class="monto grande">'+fmt$(f.neto)+'</div></div>';
+    }).join("")+
+    '<div class="fila"><div>Comisiones del panel (misma quincena)</div>'+
+    '<div class="monto">'+fmt$(r.comisiones)+'</div></div>'+
+    '<div class="fila"><div>Comisiones en liquidaciones (mostrador + domicilio)</div>'+
+    '<div class="monto">'+fmt$(comEnLiquidaciones)+'</div></div>'+
+    '<div class="fila"><div>Diferencia de conciliación</div>'+
+    '<div class="monto '+(diferenciaConciliacion===0?"verde":"rojo")+'">'+fmt$(diferenciaConciliacion)+'</div></div>'+
+    '<div class="fila total"><div><span class="nombre">Suma de liquidaciones (neto)</span>'+
+    '<div class="detalle">'+(diferenciaConciliacion===0
+      ? "El panel concilia con la suma de liquidaciones; el neto descuenta ajustes, anticipos y saldos."
+      : "No concilia: revisar devoluciones o ajustes.")+'</div></div>'+
+    '<div class="monto grande verde">'+fmt$(sumaNetos)+'</div></div></div>'+
+    (UI.rol==="encargado"
+      ? '<div class="fila-btns" style="margin-top:14px"><button type="button" class="btn oro" data-ir="liquidaciones">Ir a liquidaciones</button>'+
+        '<button type="button" class="btn suave" data-ir="metricas">Ver métricas</button></div>'
+      : '<div class="fila-btns" style="margin-top:14px"><button type="button" class="btn oro" data-ir="operaciones">Ver mis operaciones</button></div>')+
+    '</section></div>';
+  if(anticiposPend.length&&UI.rol==="encargado"){
+    html+='<section class="card"><h3>Anticipos pendientes de descontar</h3><div class="planilla">'+
+      anticiposPend.map(function(a){
+        return '<div class="fila"><div><span class="nombre">'+esc(nombrePersona(a.personaId))+'</span>'+
+          '<div class="detalle">'+fmtFecha(a.fecha)+' · quincena '+esc(etiquetaQuincena(a.quincenaId))+'</div></div>'+
+          '<div class="monto grande">'+fmt$(a.monto)+'</div></div>'; }).join("")+
+      '</div></section>';
+  }
+  return html;
+}
+function kpi(et,clase,val,pie){
+  return '<div class="kpi '+clase+'"><div class="et">'+et+'</div><div class="val">'+val+
+    '</div><div class="pie">'+pie+'</div></div>';
+}
+function enlazarPanel(){
+  $$("[data-ir]").forEach(function(b){b.addEventListener("click",function(){irA(b.getAttribute("data-ir"))})});
 }
 
-function Metricas({st}){
-  const activas = st.operaciones.filter(o=>!o.archivada && o.estado!=='Anulada' && o.estado!=='Devuelta');
-  const ordens = st.ordenes.filter(o=>!o.archivada && o.estado!=='Anulada');
-  const porLinea = {};
-  for (const op of activas){ porLinea[op.linea] = porLinea[op.linea]||{fac:0, com:0}; porLinea[op.linea].fac += op.total; porLinea[op.linea].com += comisionVenta(op); }
-  for (const od of ordens){ porLinea['domicilio'] = porLinea['domicilio']||{fac:0, com:0}; porLinea['domicilio'].fac += od.manoObra+od.materiales; porLinea['domicilio'].com += comisionOrden(od); }
-  const ticket = arr => arr.length? Math.round(arr.reduce((s,o)=>s+(o.total ?? o.manoObra+o.materiales),0)/arr.length):null;
-  const nocturnas = ordens.filter(o=>o.franja==='Nocturna'||new Date(o.fecha+'T12:00:00').getDay()===0).length;
-  const ranking = st.personas.filter(p=>p.rol!=='encargado').map(p=>({
-    p, com: activas.filter(o=>o.personaId===p.id).reduce((s,o)=>s+comisionVenta(o),0) + ordens.filter(o=>o.tecnicoId===p.id).reduce((s,o)=>s+comisionOrden(o),0)
-  })).sort((a,b)=>b.com-a.com);
-  const ult6 = [...st.quincenas].sort((a,b)=>quincenaOrden(a.periodo)-quincenaOrden(b.periodo)).slice(-6);
-  const facQ = ult6.map(q=>activas.filter(o=>quincenaDe(o.fecha)===q.periodo).reduce((s,o)=>s+o.total,0) + ordens.filter(o=>quincenaDe(o.fecha)===q.periodo).reduce((s,o)=>s+o.manoObra+o.materiales,0));
-  const maxQ = Math.max(...facQ, 1);
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Métricas</h2>
-    <div className="bg-white rounded shadow p-4 mb-4">
-      <h3 className="titulos text-xl mb-2">Facturación y comisión por línea</h3>
-      <table className="w-full text-sm"><thead><tr className="text-left text-grisu"><th>Línea</th><th className="text-right">Facturación</th><th className="text-right">Comisión</th><th className="text-right">Com/Fac</th></tr></thead>
-      <tbody>{Object.entries(porLinea).map(([l,v])=><tr key={l} className="border-t">
-        <td className="px-1 py-2 capitalize">{l}</td><td className="importe">{fmt(v.fac)}</td><td className="importe">{fmt(v.com)}</td>
-        <td className="importe">{v.fac? Math.round(v.com/v.fac*100)+'%':'Sin datos'}</td></tr>)}
-      {Object.keys(porLinea).length===0 && <tr><td colSpan="4" className="text-center text-grisu italic py-3">Sin datos</td></tr>}
-      </tbody></table>
-    </div>
-    <div className="grid grid-cols-2 gap-3 mb-4">
-      {[['Ticket mostrador', ticket(activas)],['Ticket domicilio', ticket(ordens)],['Órdenes nocturnas', nocturnas===0?null:nocturnas+' ord.']].map(([l,v])=>
-        <div key={l} className="bg-white rounded shadow p-3"><div className="text-xs text-grisu">{l}</div>
-        <div className="importe text-2xl text-metal">{v==null?'Sin datos':v}</div></div>)}
-    </div>
-    <div className="bg-white rounded shadow p-4 mb-4">
-      <h3 className="titulos text-xl mb-2">Ranking por persona</h3>
-      {ranking.map((r,i)=><div key={r.p.id} className="flex justify-between py-1 border-b last:border-0 text-sm">
-        <span>{i+1}. {r.p.nombre}</span><span className="importe text-verde">{fmt(r.com)}</span></div>)}
-    </div>
-    <div className="bg-white rounded shadow p-4">
-      <h3 className="titulos text-xl mb-3">Últimas 6 quincenas · facturación</h3>
-      <div className="flex items-end gap-2 h-32">
-        {facQ.map((v,i)=><div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
-          <div className="w-full bg-bronce rounded-t" style={{height:(v/maxQ*100)+'%'}} title={fmt(v)}></div>
-          <span className="text-[10px] text-grisu mt-1">{ult6[i].periodo.split(' ')[0]}</span></div>)}
-      </div>
-    </div>
-  </div>;
+/* ---------- nueva operación (mostrador) ---------- */
+function itemsDeLinea(linea){ return S.entidades.catalogo.filter(function(c){return c.linea===linea}); }
+function totalesCarrito(){
+  var desc=parseFloat(($("#venta-descuento")||{}).value)||0;
+  var bruto=UI.carrito.reduce(function(s,it){return s+it.precio*it.cantidad},0);
+  var total=Math.round(bruto*(1-desc/100));
+  var comision=comisionMostrador(UI.carrito,desc,S.entidades.reglas);
+  return {bruto:bruto,total:total,comision:comision,desc:desc};
+}
+function vistaVenta(){
+  var reglas=S.entidades.reglas;
+  var html='<h2 class="titulo">Nueva operación</h2>'+
+    '<p class="bajada">Venta de mostrador de <b>'+esc(nombrePersona(UI.personaId))+'</b>. '+
+    'Copias con comisión fija (común y doble paleta '+fmt$(reglas.copiaComun)+', seguridad '+fmt$(reglas.copiaSeguridad)+', codificada '+fmt$(reglas.copiaCodificada)+'); cerraduras '+reglas.cerradurasPct+'% e insumos '+reglas.insumosPct+'%. '+
+    'Descuento mayor al '+reglas.descuentoRevisionPct+'% y hasta '+reglas.descuentoMaxPct+'% queda <b>En revisión</b>.</p>';
+  html+='<section class="card">'+
+    (UI.rol==="encargado"
+      ? '<div class="campo"><label for="venta-persona">Vendedor que realiza la venta</label>'+
+        '<select id="venta-persona">'+S.entidades.personas.filter(function(p){return p.rol==="vendedor"&&!p.archivada})
+          .map(function(p){return '<option value="'+p.id+'">'+esc(p.nombre)+"</option>"}).join("")+'</select></div>'
+      : "")+
+    '<div class="grid2">'+
+    '<div class="campo"><label for="venta-linea">Línea</label><select id="venta-linea">'+
+      ["copias","cerraduras","insumos"].map(function(l){
+        return '<option value="'+l+'"'+(UI.lineaVenta===l?" selected":"")+">"+LINEAS[l]+"</option>"}).join("")+
+    '</select></div>'+
+    '<div class="campo"><label for="venta-fecha">Fecha y hora</label>'+
+      '<input type="datetime-local" id="venta-fecha" value="'+aInputLocal(new Date())+'"></div>'+
+    '</div><div class="grid3">'+
+    '<div class="campo" style="grid-column:span 2"><label for="venta-item">Ítem del catálogo</label>'+
+      '<select id="venta-item">'+opcionesItems(UI.lineaVenta)+'</select></div>'+
+    '<div class="campo"><label for="venta-cantidad">Cantidad</label>'+
+      '<input type="number" id="venta-cantidad" min="1" max="99" value="1" inputmode="numeric"></div>'+
+    '</div><button type="button" class="btn suave" id="btn-agregar-item">+ Agregar ítem</button>'+
+    '<div id="carrito" style="margin-top:16px">'+htmlCarrito()+'</div>'+
+    '<div class="grid2" style="margin-top:16px">'+
+    '<div class="campo"><label for="venta-descuento">Descuento % <span class="hint">(máx. '+reglas.descuentoMaxPct+'%)</span></label>'+
+      '<input type="number" id="venta-descuento" min="0" max="'+reglas.descuentoMaxPct+'" step="0.5" value="0" inputmode="decimal"></div>'+
+    '<div class="campo"><label>Total y comisión</label><div id="venta-totales"></div></div>'+
+    '</div><div id="venta-aviso"></div>'+
+    '<button type="button" class="btn oro" id="btn-registrar-venta" style="font-size:1.08rem;padding:13px 28px">Registrar venta</button>'+
+    '</section>';
+  return html;
+}
+function opcionesItems(linea){
+  return itemsDeLinea(linea).map(function(c){
+    var com=c.fijaKey? "comisión fija "+fmt$(S.entidades.reglas[c.fijaKey])
+      : "comisión "+(linea==="cerraduras"?S.entidades.reglas.cerradurasPct:S.entidades.reglas.insumosPct)+"%";
+    return '<option value="'+c.id+'">'+esc(c.nombre)+' — '+fmt$(c.precio)+' ('+com+')</option>';
+  }).join("");
+}
+function htmlCarrito(){
+  if(!UI.carrito.length)
+    return '<div class="vacio"><b>Sin ítems todavía</b>Elegí un ítem del catálogo y agregalo a la operación.</div>';
+  return '<div class="planilla">'+UI.carrito.map(function(it,i){
+    return '<div class="fila"><div><span class="nombre">'+esc(it.nombre)+'</span> × '+it.cantidad+
+      '<div class="detalle">'+LINEAS[it.linea]+' · '+fmt$(it.precio)+' c/u</div></div>'+
+      '<div style="display:flex;gap:10px;align-items:center"><span class="monto">'+fmt$(it.precio*it.cantidad)+'</span>'+
+      '<button type="button" class="btn rojo chico" data-quitar="'+i+'" aria-label="Quitar '+esc(it.nombre)+'">Quitar</button></div></div>';
+  }).join("")+'</div>';
+}
+function refrescarVenta(){
+  var t=totalesCarrito(), reglas=S.entidades.reglas;
+  $("#carrito").innerHTML=htmlCarrito();
+  $$("[data-quitar]").forEach(function(b){b.addEventListener("click",function(){
+    UI.carrito.splice(+b.getAttribute("data-quitar"),1); refrescarVenta(); })});
+  $("#venta-totales").innerHTML='<div class="planilla">'+
+    '<div class="fila"><div>Subtotal</div><div class="monto">'+fmt$(t.bruto)+'</div></div>'+
+    '<div class="fila"><div class="nombre">Total a cobrar</div><div class="monto grande">'+fmt$(t.total)+'</div></div>'+
+    '<div class="fila"><div>Tu comisión estimada</div><div class="monto verde">'+fmt$(t.comision)+'</div></div></div>';
+  var aviso="";
+  if(t.desc>reglas.descuentoMaxPct)
+    aviso='<div class="msg error">El descuento supera el máximo permitido ('+reglas.descuentoMaxPct+'%).</div>';
+  else if(t.desc>reglas.descuentoRevisionPct)
+    aviso='<div class="msg aviso">Con '+t.desc+'% de descuento la operación quedará <b>En revisión</b> y la comisión se devenga cuando el encargado la apruebe.</div>';
+  $("#venta-aviso").innerHTML=aviso;
+}
+function enlazarVenta(){
+  $("#venta-linea").addEventListener("change",function(){
+    UI.lineaVenta=this.value; UI.carrito=[];
+    $("#venta-item").innerHTML=opcionesItems(UI.lineaVenta); refrescarVenta(); });
+  $("#btn-agregar-item").addEventListener("click",function(){
+    var item=S.entidades.catalogo.filter(function(c){return c.id===$("#venta-item").value})[0];
+    var cant=Math.max(1,parseInt($("#venta-cantidad").value,10)||1);
+    var existente=UI.carrito.filter(function(it){return it.catalogoId===item.id})[0];
+    if(existente) existente.cantidad+=cant;
+    else UI.carrito.push({catalogoId:item.id,nombre:item.nombre,linea:item.linea,
+      precio:item.precio,cantidad:cant,fijaKey:item.fijaKey||null});
+    refrescarVenta();
+  });
+  $("#venta-descuento").addEventListener("input",refrescarVenta);
+  refrescarVenta();
+  $("#btn-registrar-venta").addEventListener("click",function(){
+    var t=totalesCarrito(), reglas=S.entidades.reglas;
+    var fechaVal=$("#venta-fecha").value;
+    if(!UI.carrito.length){ mensaje("error","Agregá al menos un ítem del catálogo."); render(); return; }
+    if(!fechaVal){ mensaje("error","Completá la fecha y hora de la operación."); render(); return; }
+    if(t.desc<0||t.desc>reglas.descuentoMaxPct){
+      mensaje("error","El descuento debe estar entre 0% y "+reglas.descuentoMaxPct+"%."); render(); return; }
+    var fechaISO=new Date(fechaVal).toISOString();
+    /* Precios y reglas vigentes al confirmar quedan congelados en la operación. */
+    var items=UI.carrito.map(function(it){
+      var vigente=S.entidades.catalogo.filter(function(c){return c.id===it.catalogoId})[0];
+      return { catalogoId:it.catalogoId, nombre:vigente? vigente.nombre:it.nombre,
+        linea:it.linea, precio:vigente? vigente.precio:it.precio,
+        cantidad:it.cantidad, fijaKey:vigente? (vigente.fijaKey||null):it.fijaKey };
+    });
+    t={ desc:t.desc,
+        bruto:items.reduce(function(s2,it){return s2+it.precio*it.cantidad},0) };
+    t.total=Math.round(t.bruto*(1-t.desc/100));
+    var vendedorId=$("#venta-persona")? $("#venta-persona").value : UI.personaId;
+    var datos={linea:UI.lineaVenta,items:items,descuentoPct:t.desc,total:t.total,
+               personaId:vendedorId,fechaHora:fechaISO};
+    var comando={id:UI.borradores.venta,tipo:"RegistrarVenta",entidad:"Operación",
+      actorId:UI.personaId,revisionEsperada:UI.revisionFormulario,datos:datos};
+    var r=ejecutarComando(comando,function(estado){
+      var q=asegurarQuincena(estado,fechaISO);
+      if(q.estado==="Cerrada") throw new Error("Esta quincena ya está cerrada ("+q.etiqueta+
+        "). No admite operaciones nuevas; cargá la venta con fecha de una quincena abierta.");
+      var reglasVigentes=JSON.parse(JSON.stringify(estado.entidades.reglas));
+      var com=comisionMostrador(items,t.desc,reglasVigentes);
+      var estadoOp=t.desc>reglasVigentes.descuentoRevisionPct?"En revisión":"Registrada";
+      var nro=estado.entidades.proximoNro++;
+      estado.entidades.operaciones.push({ id:"op-"+nro, nroCorrelativo:nro,
+        fechaHora:fechaISO, linea:UI.lineaVenta, items:items, descuentoPct:t.desc,
+        total:t.total, personaId:vendedorId, estado:estadoOp, quincenaId:q.id,
+        comision:com, comisionNeta:com, devueltoAcumulado:0,
+        reglasCongeladas:reglasVigentes, archivada:false });
+      registrarEvento(estado,comando.id,"Operación N.º "+nro,"—",estadoOp,
+        estadoOp==="En revisión"?"Descuento del "+t.desc+"%":"Venta de mostrador");
+      return "Venta N.º "+nro+" registrada por "+fmt$(t.total)+
+        (estadoOp==="En revisión"?" — quedó En revisión.":" — comisión "+fmt$(com)+".");
+    });
+    if(r.ok){ toast(r.resultado); UI.carrito=[]; renovarBorradores(); irA("operaciones"); }
+    else { mensaje("error",r.error); render(); }
+  });
 }
 
-function EncargadoOps({st, setSt, aviso}){
-  const enRev = st.operaciones.filter(o=>o.estado==='En revisión' && !o.archivada);
-  const aprobar = (op) => { const nuevo={...st, revision:st.revision+1, operaciones: st.operaciones.map(o=>o.id===op.id?{...o, estado:'Registrada'}:o)};
-    if(!guardarEstado(nuevo)) return aviso('No se pudo aprobar.'); setSt(nuevo); aviso('Operación aprobada. Su comisión entra en la liquidación.'); };
-  const anular = (op) => { const nuevo={...st, revision:st.revision+1, operaciones: st.operaciones.map(o=>o.id===op.id?{...o, estado:'Anulada'}:o)};
-    if(!guardarEstado(nuevo)) return aviso('No se pudo anular.'); setSt(nuevo); };
-  const archivar = (op) => { const nuevo={...st, revision:st.revision+1, operaciones: st.operaciones.map(o=>o.id===op.id?{...o, archivada:true}:o)};
-    if(!guardarEstado(nuevo)) return aviso('No se pudo archivar.'); setSt(nuevo); aviso('Archivada: queda oculta sin borrarse del historial.'); };
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Operaciones</h2>
-    {enRev.length? <div className="bg-white rounded shadow p-4 mb-4">
-      <h3 className="titulos text-xl mb-2">En revisión (descuento &gt;10%)</h3>
-      {enRev.map(op=><div key={op.id} className="flex justify-between items-center border-b last:border-0 py-2 text-sm">
-        <span>#{op.nro} · {op.fecha} · -{op.descuento}% · {fmt(op.total)}</span>
-        <span className="flex gap-2"><button onClick={()=>aprobar(op)} className="bg-verde text-white rounded px-2 py-1">Aprobar</button>
-        <button onClick={()=>anular(op)} className="bg-rojo text-white rounded px-2 py-1">Anular</button></span>
-      </div>)}
-    </div> : <p className="text-grisu italic mb-4">No hay operaciones en revisión.</p>}
-    <div className="bg-white rounded shadow overflow-x-auto"><table className="w-full text-sm">
-      <thead><tr className="bg-metal text-fondo text-left"><th className="px-3 py-2">Nº</th><th className="px-3 py-2">Fecha</th><th className="px-3 py-2">Persona</th><th className="px-3 py-2">Estado</th><th className="px-3 py-2 text-right">Total</th><th className="px-3 py-2"></th></tr></thead>
-      <tbody>{st.operaciones.filter(o=>!o.archivada).slice(-25).reverse().map(op=>
-        <tr key={op.id} className="border-b last:border-0"><td className="px-3 py-2">{op.nro}</td><td className="px-3 py-2">{op.fecha}</td>
-        <td className="px-3 py-2">{st.personas.find(p=>p.id===op.personaId)?.nombre}</td><td className="px-3 py-2"><Badge estado={op.estado}/></td>
-        <td className="px-3 py-2 importe">{fmt(op.total)}</td>
-        <td className="px-3 py-2 text-right"><button onClick={()=>archivar(op)} className="text-xs text-grisu underline">Archivar</button></td></tr>)}
-      </tbody></table></div>
-  </div>;
+/* ---------- orden a domicilio ---------- */
+function vistaOrden(){
+  var reglas=S.entidades.reglas;
+  return '<h2 class="titulo">Nueva orden a domicilio</h2>'+
+    '<p class="bajada">Salida de <b>'+esc(nombrePersona(UI.personaId))+'</b>. Tu comisión es el '+
+    reglas.domicilioPct+'% de la <b>mano de obra</b> (nunca de los materiales), '+
+    'con +'+reglas.recargoNocturnoPts+' puntos si es nocturna (21:00–7:00) o domingo.</p>'+
+    '<section class="card">'+
+    (UI.rol==="encargado"
+      ? '<div class="campo"><label for="orden-persona">Técnico que realiza la orden</label>'+
+        '<select id="orden-persona">'+S.entidades.personas.filter(function(p){return p.rol==="tecnico"&&!p.archivada})
+          .map(function(p){return '<option value="'+p.id+'">'+esc(p.nombre)+"</option>"}).join("")+'</select></div>'
+      : "")+
+    '<div class="grid2">'+
+    '<div class="campo"><label for="orden-tipo">Tipo de trabajo</label><select id="orden-tipo">'+
+      TIPOS_DOMICILIO.map(function(t){return '<option value="'+esc(t.nombre)+'" data-base="'+t.manoObraBase+'">'+
+        esc(t.nombre)+' — mano de obra desde '+fmt$(t.manoObraBase)+'</option>'}).join("")+'</select></div>'+
+    '<div class="campo"><label for="orden-barrio">Barrio</label><select id="orden-barrio">'+
+      BARRIOS.map(function(b){return "<option>"+esc(b)+"</option>"}).join("")+'</select></div>'+
+    '<div class="campo"><label for="orden-franja">Franja</label><select id="orden-franja">'+
+      '<option>Diurna</option><option>Nocturna</option></select></div>'+
+    '<div class="campo"><label for="orden-fecha">Fecha y hora</label>'+
+      '<input type="datetime-local" id="orden-fecha" value="'+aInputLocal(new Date())+'"></div>'+
+    '<div class="campo"><label for="orden-mano">Mano de obra $</label>'+
+      '<input type="number" id="orden-mano" min="0" step="500" value="30000" inputmode="numeric"></div>'+
+    '<div class="campo"><label for="orden-materiales">Materiales $ <span class="hint">(no generan comisión)</span></label>'+
+      '<input type="number" id="orden-materiales" min="0" step="500" value="0" inputmode="numeric"></div>'+
+    '<div class="campo" style="grid-column:1/-1"><label for="orden-detalle-materiales">Detalle de materiales <span class="hint">(qué se instaló; no genera comisión)</span></label>'+
+      '<input type="text" id="orden-detalle-materiales" placeholder="Ej.: cerradura de embutir"></div>'+
+    '</div><div id="orden-preview" style="margin:6px 0 16px"></div>'+
+    '<button type="button" class="btn oro" id="btn-guardar-orden" style="font-size:1.08rem;padding:13px 28px">Guardar orden</button>'+
+    '</section>';
+}
+function datosOrden(){
+  var mano=parseInt(($("#orden-mano")||{}).value,10)||0;
+  var mat=parseInt(($("#orden-materiales")||{}).value,10)||0;
+  var franja=($("#orden-franja")||{}).value||"Diurna";
+  var fechaVal=($("#orden-fecha")||{}).value;
+  var fechaISO=fechaVal? new Date(fechaVal).toISOString():new Date().toISOString();
+  var cd=comisionDomicilio(mano,fechaISO,franja,S.entidades.reglas);
+  return {mano:mano,mat:mat,franja:franja,fechaISO:fechaISO,cd:cd,
+          recargo:esNocturnaODomingo(fechaISO,franja)};
+}
+function refrescarOrden(){
+  var d=datosOrden();
+  $("#orden-preview").innerHTML='<div class="te-tocan"><div>'+
+    '<div class="cond" style="font-size:1.3rem;text-transform:uppercase">Te tocan '+fmt$(d.cd.monto)+' por esta orden</div>'+
+    '<div style="color:#C8CDD2;font-size:.93rem">'+d.cd.pct+'% sobre mano de obra '+fmt$(d.mano)+
+    (d.recargo?' (incluye +'+S.entidades.reglas.recargoNocturnoPts+' pts por nocturna/domingo)':'')+
+    ' · materiales '+fmt$(d.mat)+' sin comisión · total al cliente '+fmt$(d.mano+d.mat)+'</div></div>'+
+    '<div class="monto">'+fmt$(d.cd.monto)+'</div></div>';
+}
+function enlazarOrden(){
+  $("#orden-tipo").addEventListener("change",function(){
+    var base=this.options[this.selectedIndex].getAttribute("data-base");
+    if(base){ $("#orden-mano").value=base; refrescarOrden(); }
+  });
+  ["orden-mano","orden-materiales","orden-franja","orden-fecha"].forEach(function(id){
+    $("#"+id).addEventListener("input",refrescarOrden);
+    $("#"+id).addEventListener("change",refrescarOrden);
+  });
+  refrescarOrden();
+  $("#btn-guardar-orden").addEventListener("click",function(){
+    var d=datosOrden();
+    if(d.mano<=0){ mensaje("error","La mano de obra debe ser mayor a $0."); render(); return; }
+    if(d.mat<0){ mensaje("error","Los materiales no pueden ser negativos."); render(); return; }
+    var tecnicoId=$("#orden-persona")? $("#orden-persona").value : UI.personaId;
+    var datos={tipo:$("#orden-tipo").value,barrio:$("#orden-barrio").value,franja:d.franja,
+      detalleMateriales:$("#orden-detalle-materiales").value.trim(),
+      manoObra:d.mano,materiales:d.mat,personaId:tecnicoId,fechaHora:d.fechaISO};
+    var comando={id:UI.borradores.orden,tipo:"GuardarOrdenDomicilio",entidad:"OrdenDomicilio",
+      actorId:UI.personaId,revisionEsperada:UI.revisionFormulario,datos:datos};
+    var r=ejecutarComando(comando,function(estado){
+      var q=asegurarQuincena(estado,d.fechaISO);
+      if(q.estado==="Cerrada") throw new Error("Esta quincena ya está cerrada ("+q.etiqueta+
+        "). No admite órdenes nuevas; cargá la orden con fecha de una quincena abierta.");
+      var reglasVigentes=JSON.parse(JSON.stringify(estado.entidades.reglas));
+      var cd=comisionDomicilio(d.mano,d.fechaISO,d.franja,reglasVigentes);
+      var nro=estado.entidades.proximoNro++;
+      estado.entidades.ordenes.push({ id:"ord-"+nro, nroCorrelativo:nro,
+        fechaHora:d.fechaISO, tipo:datos.tipo, barrio:datos.barrio, franja:d.franja,
+        detalleMateriales:datos.detalleMateriales,
+        manoObra:d.mano, materiales:d.mat, total:d.mano+d.mat, personaId:tecnicoId,
+        estado:"Registrada", quincenaId:q.id, comision:cd.monto, comisionNeta:cd.monto,
+        pctAplicado:cd.pct, recargo:esNocturnaODomingo(d.fechaISO,d.franja),
+        reglasCongeladas:reglasVigentes, archivada:false });
+      registrarEvento(estado,comando.id,"Orden N.º "+nro,"—","Registrada",
+        datos.tipo+" en "+datos.barrio+" ("+d.franja.toLowerCase()+")");
+      return "Orden N.º "+nro+" guardada. Te tocan "+fmt$(cd.monto)+" por esta orden.";
+    });
+    if(r.ok){ toast(r.resultado); renovarBorradores(); irA("operaciones"); }
+    else { mensaje("error",r.error); render(); }
+  });
 }
 
-function Historial({st}){
-  return <div>
-    <h2 className="titulos text-3xl text-metal mb-4">Historial · comandos y eventos</h2>
-    <div className="bg-white rounded shadow p-4 mb-4">
-      <h3 className="titulos text-xl mb-2">Comandos</h3>
-      {st.comandos.map(c=><div key={c.id} className="text-sm py-1 border-b last:border-0 flex justify-between">
-        <span>{c.id} · {c.tipo} · {c.actor}</span>
-        <span className={c.estado==='aplicado'?'text-verde':'text-rojo'}>{c.estado}{c.motivo?` · ${c.motivo}`:''}</span></div>)}
-    </div>
-    <div className="bg-white rounded shadow p-4">
-      <h3 className="titulos text-xl mb-2">Propuestas</h3>
-      {st.propuestas.map(p=><div key={p.id} className="text-sm py-1 border-b last:border-0 flex justify-between">
-        <span>{p.id} · {p.registroId} · {p.cambios}</span>
-        <span className={p.decision==='pendiente'?'text-bronce':p.decision==='rechazada'?'text-rojo':'text-verde'}>{p.decision}</span></div>)}
-    </div>
-    <p className="text-xs text-grisu mt-3">schemaVersion {st.schemaVersion} · revisión {st.revision} · Clave de datos: <code>{LS_KEY}</code></p>
-  </div>;
+/* ---------- mis operaciones ---------- */
+function registrosVisibles(){
+  var e=S.entidades, regs=[];
+  e.operaciones.forEach(function(o){ regs.push({tipoReg:"venta",o:o}); });
+  e.ordenes.forEach(function(o){ regs.push({tipoReg:"orden",o:o}); });
+  regs=regs.filter(function(r){
+    if(UI.rol!=="encargado"&&r.o.personaId!==UI.personaId) return false;
+    if(UI.rol==="encargado"&&UI.filtroPersona!=="todas"&&r.o.personaId!==UI.filtroPersona) return false;
+    if(UI.filtroEstado!=="todas"&&r.o.estado!==UI.filtroEstado) return false;
+    if(!UI.verArchivadas&&r.o.archivada) return false;
+    return true;
+  });
+  regs.sort(function(a,b){return a.o.fechaHora<b.o.fechaHora?1:-1});
+  return regs;
+}
+function vistaOperaciones(){
+  var qid=quincenaActualId();
+  var mias=S.entidades.operaciones.concat(S.entidades.ordenes).filter(function(o){
+    return (UI.rol==="encargado"||o.personaId===UI.personaId)&&o.quincenaId===qid&&
+      (o.estado==="Registrada"||o.estado==="Liquidada"); });
+  var comisionAcumulada=mias.reduce(function(s,o){return s+o.comisionNeta},0);
+  var regs=registrosVisibles();
+  var html='<h2 class="titulo">'+(UI.rol==="encargado"?"Operaciones":"Mis operaciones")+'</h2>'+
+    '<p class="bajada">Comisión acumulada de la quincena actual'+
+    (UI.rol==="encargado"?" (todo el equipo)":" de "+esc(nombrePersona(UI.personaId)))+
+    ': <b>'+fmt$(comisionAcumulada)+'</b>. Las operaciones En revisión no devengan hasta ser aprobadas.</p>';
+  html+='<div class="barra-filtros">'+
+    '<div class="campo"><label for="filtro-estado">Estado</label><select id="filtro-estado">'+
+      ["todas","Registrada","En revisión","Liquidada","Devuelta","Anulada"].map(function(es){
+        return '<option value="'+es+'"'+(UI.filtroEstado===es?" selected":"")+">"+
+          (es==="todas"?"Todos los estados":es)+"</option>"}).join("")+'</select></div>'+
+    (UI.rol==="encargado"
+      ? '<div class="campo"><label for="filtro-persona">Persona</label><select id="filtro-persona">'+
+        '<option value="todas">Todo el equipo</option>'+
+        S.entidades.personas.filter(function(p){return p.rol!=="encargado"}).map(function(p){
+          return '<option value="'+p.id+'"'+(UI.filtroPersona===p.id?" selected":"")+">"+esc(p.nombre)+"</option>"}).join("")+
+        '</select></div>' : "")+
+    '<label class="check"><input type="checkbox" id="ver-archivadas"'+(UI.verArchivadas?" checked":"")+
+      '> Ver archivadas</label></div>';
+  if(!regs.length){
+    html+='<div class="vacio"><b>Sin operaciones para este filtro</b>'+
+      'Probá con otro estado'+(UI.verArchivadas?"":", o activá «Ver archivadas»")+'.</div>';
+    return html;
+  }
+  var mostrar=regs.slice(0,60);
+  html+='<section class="card"><div class="planilla">'+mostrar.map(filaRegistro).join("")+'</div>'+
+    (regs.length>mostrar.length
+      ? '<p style="color:var(--gris);margin:12px 0 0">Mostrando las '+mostrar.length+
+        ' más recientes de '+regs.length+'. Filtrá por estado o persona para acotar.</p>' : "")+
+    '</section>';
+  return html;
+}
+function filaRegistro(r){
+  var o=r.o, esVenta=r.tipoReg==="venta";
+  var titulo=esVenta
+    ? "N.º "+o.nroCorrelativo+" · "+LINEAS[o.linea]+" — "+
+      o.items.map(function(it){return it.nombre+" ×"+it.cantidad}).join(", ")
+    : "N.º "+o.nroCorrelativo+" · "+o.tipo+" — "+o.barrio;
+  var detalle=fmtFechaHora(o.fechaHora)+" · "+nombrePersona(o.personaId)+
+    " · quincena "+etiquetaQuincena(o.quincenaId)+
+    (esVenta
+      ? (o.descuentoPct?" · descuento "+o.descuentoPct+"%":"")+
+        (o.devueltoAcumulado?" · devuelto "+fmt$(o.devueltoAcumulado):"")
+      : " · "+o.franja+(o.recargo?" (+recargo)":"")+" · mano de obra "+fmt$(o.manoObra)+
+        " · materiales "+fmt$(o.materiales)+
+        (o.detalleMateriales?" ("+o.detalleMateriales+")":"")+
+        " · "+o.pctAplicado+"% s/mano de obra")+
+    (o.archivada?" · archivada":"");
+  var acciones="";
+  if(UI.rol==="encargado"&&o.estado==="En revisión"&&esVenta)
+    acciones+='<button type="button" class="btn verde chico" data-aprobar="'+o.id+'">Aprobar</button> '+
+              '<button type="button" class="btn rojo chico" data-rechazar="'+o.id+'">Rechazar</button> ';
+  if(UI.rol==="encargado"&&(o.estado==="Registrada"))
+    acciones+='<button type="button" class="btn rojo chico" data-anular="'+r.tipoReg+":"+o.id+'">Anular</button> ';
+  acciones+='<button type="button" class="btn suave chico" data-archivar="'+r.tipoReg+":"+o.id+'">'+
+    (o.archivada?"Desarchivar":"Archivar")+"</button>";
+  return '<div class="fila"><div><span class="nombre">'+esc(titulo)+'</span> '+pillEstado(o.estado)+
+    '<div class="detalle">'+esc(detalle)+'</div>'+
+    '<div class="detalle">Comisión: <b>'+(o.estado==="En revisión"
+      ? fmt$(o.comisionNeta)+" (pendiente de aprobación)"
+      : fmt$(o.comisionNeta))+'</b></div>'+
+    '<div class="fila-btns" style="margin-top:7px">'+acciones+'</div></div>'+
+    '<div class="monto grande">'+fmt$(o.total)+'</div></div>';
+}
+function enlazarOperaciones(){
+  $("#filtro-estado").addEventListener("change",function(){UI.filtroEstado=this.value;render()});
+  var fp=$("#filtro-persona");
+  if(fp) fp.addEventListener("change",function(){UI.filtroPersona=this.value;render()});
+  $("#ver-archivadas").addEventListener("change",function(){UI.verArchivadas=this.checked;render()});
+  $$("[data-archivar]").forEach(function(b){b.addEventListener("click",function(){
+    var partes=b.getAttribute("data-archivar").split(":");
+    var comando={id:uid("cmd-arch"),tipo:"Archivar",entidad:partes[0]==="venta"?"Operación":"OrdenDomicilio",
+      actorId:UI.personaId,revisionEsperada:S.revision,datos:{id:partes[1]}};
+    var r=ejecutarComando(comando,function(estado){
+      var lista=partes[0]==="venta"?estado.entidades.operaciones:estado.entidades.ordenes;
+      var reg=lista.filter(function(x){return x.id===partes[1]})[0];
+      reg.archivada=!reg.archivada; /* oculta sin borrar el registro confirmado */
+      registrarEvento(estado,comando.id,"Registro N.º "+reg.nroCorrelativo,
+        reg.archivada?"Visible":"Archivada",reg.archivada?"Archivada":"Visible","Archivo manual");
+      return reg.archivada?"Registro archivado (no se borró).":"Registro desarchivado.";
+    });
+    if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+    render();
+  })});
+  $$("[data-anular]").forEach(function(b){b.addEventListener("click",function(){
+    var partes=b.getAttribute("data-anular").split(":");
+    var comando={id:uid("cmd-anu"),tipo:"Anular",entidad:partes[0]==="venta"?"Operación":"OrdenDomicilio",
+      actorId:UI.personaId,revisionEsperada:S.revision,datos:{id:partes[1]}};
+    var r=ejecutarComando(comando,function(estado){
+      var lista=partes[0]==="venta"?estado.entidades.operaciones:estado.entidades.ordenes;
+      var reg=lista.filter(function(x){return x.id===partes[1]})[0];
+      var q=estado.entidades.quincenas.filter(function(x){return x.id===reg.quincenaId})[0];
+      if(q&&q.estado==="Cerrada") throw new Error("Esta quincena ya está cerrada: no se puede anular; registrá un ajuste vinculado.");
+      var anterior=reg.estado; reg.estado="Anulada"; reg.comisionNeta=0;
+      registrarEvento(estado,comando.id,"Registro N.º "+reg.nroCorrelativo,anterior,"Anulada","Anulación del encargado");
+      return "Registro N.º "+reg.nroCorrelativo+" anulado.";
+    });
+    if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+    render();
+  })});
+  $$("[data-aprobar]").forEach(function(b){b.addEventListener("click",function(){
+    decidirRevision(b.getAttribute("data-aprobar"),true); })});
+  $$("[data-rechazar]").forEach(function(b){b.addEventListener("click",function(){
+    decidirRevision(b.getAttribute("data-rechazar"),false); })});
+}
+function decidirRevision(opId, aprobar){
+  var comando={id:uid("cmd-rev"),tipo:aprobar?"AprobarOperacion":"RechazarOperacion",
+    entidad:"Operación",actorId:UI.personaId,revisionEsperada:S.revision,datos:{id:opId}};
+  var r=ejecutarComando(comando,function(estado){
+    var op=estado.entidades.operaciones.filter(function(x){return x.id===opId})[0];
+    if(!op||op.estado!=="En revisión") throw new Error("La operación ya no está En revisión.");
+    if(!aprobar){
+      op.estado="Anulada"; op.comisionNeta=0;
+      registrarEvento(estado,comando.id,"Operación N.º "+op.nroCorrelativo,"En revisión","Anulada","Descuento rechazado");
+      return "Operación N.º "+op.nroCorrelativo+" rechazada y anulada.";
+    }
+    var q=estado.entidades.quincenas.filter(function(x){return x.id===op.quincenaId})[0];
+    if(q&&q.estado==="Cerrada"){
+      /* aprobada tarde: la comisión entra como ajuste en la quincena abierta */
+      op.estado="Liquidada";
+      var qAbierta=quincenaAbiertaDesde(estado,quincenaActualId());
+      estado.entidades.ajustes.push({ id:uid("aju"), personaId:op.personaId,
+        monto:op.comisionNeta, quincenaId:qAbierta.id, operacionId:op.id,
+        concepto:"Comisión aprobada tarde de la operación N.º "+op.nroCorrelativo,
+        fechaHora:new Date().toISOString() });
+      registrarEvento(estado,comando.id,"Operación N.º "+op.nroCorrelativo,"En revisión","Liquidada","Aprobada con quincena cerrada: ajuste en la siguiente");
+      return "Operación aprobada; la comisión entra como ajuste en la quincena abierta.";
+    }
+    op.estado="Registrada";
+    registrarEvento(estado,comando.id,"Operación N.º "+op.nroCorrelativo,"En revisión","Registrada","Descuento aprobado");
+    return "Operación N.º "+op.nroCorrelativo+" aprobada. Comisión "+fmt$(op.comisionNeta)+".";
+  });
+  if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+  render();
 }
 
-/* ============ APP ============ */
-function App(){
-  const [st, setSt] = useState(cargarEstado);
-  const [rol, setRol] = useState(null);
-  const [tab, setTab] = useState('inicio');
-  const [avisoTxt, setAvisoTxt] = useState('');
-  const aviso = t => { setAvisoTxt(t); setTimeout(()=>setAvisoTxt(''), 5000); };
-  const persona = st.personas.find(p=>p.rol===rol);
-  const salir = () => { setRol(null); setTab('inicio'); };
-  const tabs = rol==='vendedor'? [['nueva','Nueva operación'],['mis','Mis operaciones']]
-    : rol==='tecnico'? [['orden','Nueva orden'],['mis','Mis operaciones']]
-    : [['ops','Operaciones'],['dev','Devoluciones'],['reg','Reglas'],['ant','Anticipos'],['liq','Liquidaciones'],['met','Métricas'],['hist','Historial']];
-  return <div className="min-h-screen max-w-3xl mx-auto px-3 py-4">
-    {!rol && <Inicio setRol={setRol} st={st}/>}
-    {rol && <>
-      <header className="flex justify-between items-center mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 bg-metal rounded flex items-center justify-center text-bronce text-lg">🔑</div>
-          <span className="titulos text-2xl text-metal">LA CERRAJERÍA</span>
-        </div>
-        <div className="text-right">
-          <div className="text-sm font-semibold text-metal">{persona.nombre}</div>
-          <button onClick={salir} className="text-xs text-verde underline">Cambiar rol</button>
-        </div>
-      </header>
-      <nav className="flex gap-2 overflow-x-auto pb-2 mb-3 text-sm">
-        {tabs.map(([t,l])=><button key={t} onClick={()=>setTab(t)}
-          className={`whitespace-nowrap rounded-full px-3 py-1.5 ${tab===t?'bg-metal text-fondo':'bg-white text-metal border border-grisu/30'}`}>{l}</button>)}
-      </nav>
-      {avisoTxt && <div className="bg-verde/10 border border-verde text-verde rounded px-3 py-2 mb-3 text-sm">{avisoTxt}</div>}
-      <Aviso/>
-      {tab==='nueva' && <NuevaOperacion st={st} setSt={setSt} persona={persona} aviso={aviso}/>}
-      {tab==='orden' && <NuevaOrden st={st} setSt={setSt} persona={persona} aviso={aviso}/>}
-      {tab==='mis' && <MisOperaciones st={st} persona={persona}/>}
-      {tab==='ops' && <EncargadoOps st={st} setSt={setSt} aviso={aviso}/>}
-      {tab==='dev' && <Devoluciones st={st} setSt={setSt} aviso={aviso}/>}
-      {tab==='reg' && <Reglas st={st} setSt={setSt} aviso={aviso}/>}
-      {tab==='ant' && <Anticipos st={st} setSt={setSt} aviso={aviso}/>}
-      {tab==='liq' && <Liquidaciones st={st} setSt={setSt} aviso={aviso}/>}
-      {tab==='met' && <Metricas st={st}/>}
-      {tab==='hist' && <Historial st={st}/>}
-      <footer className="text-center text-xs text-grisu mt-8 pb-6">Demo local · datos de ejemplo guardados solo en este navegador · La Cerrajería, Córdoba</footer>
-    </>}
-  </div>;
+/* ---------- devoluciones y ajustes (encargado) ---------- */
+function vistaDevoluciones(){
+  var candidatas=S.entidades.operaciones.filter(function(o){
+    return (o.estado==="Registrada"||o.estado==="Liquidada")&&o.total-o.devueltoAcumulado>0; })
+    .sort(function(a,b){return a.fechaHora<b.fechaHora?1:-1}).slice(0,80);
+  var html='<h2 class="titulo">Devoluciones</h2>'+
+    '<p class="bajada">En quincena abierta la devolución resta la comisión en el acto. '+
+    'Sobre una quincena cerrada no se reescribe el historial: genera un descuento en la quincena siguiente.</p>';
+  html+='<section class="card"><h3>Registrar devolución</h3>';
+  if(!candidatas.length){
+    html+='<div class="vacio"><b>Sin operaciones devolvibles</b>No hay ventas registradas o liquidadas con saldo.</div>';
+  }else{
+    html+='<div class="campo"><label for="dev-operacion">Operación</label><select id="dev-operacion">'+
+      candidatas.map(function(o){
+        var q=S.entidades.quincenas.filter(function(x){return x.id===o.quincenaId})[0];
+        return '<option value="'+o.id+'">N.º '+o.nroCorrelativo+' · '+LINEAS[o.linea]+' · '+
+          fmt$(o.total)+' · '+nombrePersona(o.personaId)+' · '+fmtFecha(o.fechaHora)+
+          ' · quincena '+(q?q.estado.toLowerCase():"")+'</option>'; }).join("")+'</select></div>'+
+      '<div class="grid3">'+
+      '<div class="campo"><label for="dev-tipo">Tipo</label><select id="dev-tipo">'+
+        '<option value="total">Total</option><option value="parcial">Parcial</option></select></div>'+
+      '<div class="campo"><label for="dev-monto">Monto a devolver $ <span class="hint">(solo parcial)</span></label>'+
+        '<input type="number" id="dev-monto" min="0" step="100" value="0" inputmode="numeric"></div>'+
+      '<div class="campo"><label for="dev-motivo">Motivo</label>'+
+        '<input type="text" id="dev-motivo" placeholder="Ej.: cerradura con falla"></div></div>'+
+      '<div id="dev-preview" style="margin-bottom:14px"></div>'+
+      '<button type="button" class="btn oro" id="btn-devolucion">Registrar devolución</button>';
+  }
+  html+='</section>';
+  /* ajuste manual vinculado */
+  html+='<section class="card"><h3>Corrección con ajuste vinculado</h3>'+
+    '<p class="bajada" style="margin-bottom:13px">Las correcciones no reescriben el historial: crean un ajuste vinculado a la operación que impacta en la quincena abierta.</p>'+
+    '<div class="grid3">'+
+    '<div class="campo"><label for="aju-persona">Persona</label><select id="aju-persona">'+
+      S.entidades.personas.filter(function(p){return p.rol!=="encargado"}).map(function(p){
+        return '<option value="'+p.id+'">'+esc(p.nombre)+"</option>"}).join("")+'</select></div>'+
+    '<div class="campo"><label for="aju-monto">Monto $ <span class="hint">(puede ser negativo)</span></label>'+
+      '<input type="number" id="aju-monto" step="100" value="0" inputmode="numeric"></div>'+
+    '<div class="campo"><label for="aju-concepto">Concepto</label>'+
+      '<input type="text" id="aju-concepto" placeholder="Ej.: comisión omitida"></div></div>'+
+    '<button type="button" class="btn suave" id="btn-ajuste">Crear ajuste</button></section>';
+  var devs=S.entidades.devoluciones.slice().sort(function(a,b){return a.fechaHora<b.fechaHora?1:-1});
+  html+='<section class="card"><h3>Devoluciones registradas ('+devs.length+')</h3>';
+  if(!devs.length) html+='<div class="vacio"><b>Sin devoluciones</b>Todavía no se registró ninguna.</div>';
+  else html+='<div class="planilla">'+devs.slice(0,30).map(function(d){
+    return '<div class="fila"><div><span class="nombre">N.º '+d.nroCorrelativo+' · devolución '+d.tipo+'</span> '+
+      pillEstado(d.tipo==="total"?"Devuelta":"Registrada")+
+      '<div class="detalle">'+esc(nombrePersona(d.personaId))+' · '+esc(d.motivo||"Sin motivo")+
+      ' · comisión restada '+fmt$(d.comisionRestada)+' · aplica en quincena '+esc(etiquetaQuincena(d.aplicaEnQuincena))+
+      '</div></div><div class="monto grande rojo">−'+fmt$(d.monto).slice(0)+'</div></div>';
+  }).join("")+'</div>';
+  html+='</section>';
+  var ajustes=S.entidades.ajustes.concat(S.entidades.descuentos);
+  html+='<section class="card"><h3>Ajustes y descuentos ('+ajustes.length+')</h3>';
+  if(!ajustes.length) html+='<div class="vacio"><b>Sin ajustes</b>No hay correcciones ni descuentos cargados.</div>';
+  else html+='<div class="planilla">'+ajustes.slice().reverse().slice(0,30).map(function(a){
+    return '<div class="fila"><div><span class="nombre">'+esc(a.concepto)+'</span>'+
+      '<div class="detalle">'+esc(nombrePersona(a.personaId))+' · quincena '+esc(etiquetaQuincena(a.quincenaId))+'</div></div>'+
+      '<div class="monto grande '+(a.monto<0?"rojo":"verde")+'">'+fmt$(a.monto)+'</div></div>';
+  }).join("")+'</div>';
+  html+='</section>';
+  return html;
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+function datosDevolucion(){
+  var op=S.entidades.operaciones.filter(function(o){return o.id===$("#dev-operacion").value})[0];
+  var tipo=$("#dev-tipo").value;
+  var saldo=op? op.total-op.devueltoAcumulado:0;
+  var monto=tipo==="total"? saldo : Math.min(saldo,parseInt($("#dev-monto").value,10)||0);
+  var comRestada=op&&saldo>0? Math.round(op.comisionNeta*monto/saldo):0;
+  var q=op? S.entidades.quincenas.filter(function(x){return x.id===op.quincenaId})[0]:null;
+  var aplicaEn=null;
+  if(op&&q&&q.estado==="Cerrada"){
+    aplicaEn=quincenaSiguiente(op.quincenaId);
+    var guarda=0, qq=S.entidades.quincenas.filter(function(x){return x.id===aplicaEn})[0];
+    while(qq&&qq.estado==="Cerrada"&&guarda++<240){
+      aplicaEn=quincenaSiguiente(aplicaEn);
+      qq=S.entidades.quincenas.filter(function(x){return x.id===aplicaEn})[0];
+    }
+  }
+  return {op:op,tipo:tipo,monto:monto,comRestada:comRestada,q:q,aplicaEn:aplicaEn};
+}
+function refrescarDevolucion(){
+  if(!$("#dev-operacion")) return;
+  var d=datosDevolucion();
+  $("#dev-monto").disabled=d.tipo==="total";
+  $("#dev-preview").innerHTML='<div class="msg '+(d.q&&d.q.estado==="Cerrada"?"aviso":"info")+'" style="margin:0">'+
+    (d.q&&d.q.estado==="Cerrada"
+      ? "La operación es de una quincena <b>cerrada</b>: se genera un descuento de <b>"+fmt$(d.comRestada)+
+        "</b> en la próxima quincena abierta ("+esc(etiquetaQuincena(d.aplicaEn))+")."
+      : "Quincena abierta: se restan <b>"+fmt$(d.comRestada)+"</b> de comisión ahora mismo.")+
+    " Devolución: <b>"+fmt$(d.monto)+"</b>.</div>";
+}
+function enlazarDevoluciones(){
+  if($("#dev-operacion")){
+    ["dev-operacion","dev-tipo","dev-monto"].forEach(function(id){
+      $("#"+id).addEventListener("input",refrescarDevolucion);
+      $("#"+id).addEventListener("change",refrescarDevolucion); });
+    refrescarDevolucion();
+    $("#btn-devolucion").addEventListener("click",function(){
+      var d=datosDevolucion(), motivo=$("#dev-motivo").value.trim();
+      if(!d.op||d.monto<=0){ mensaje("error","El monto a devolver debe ser mayor a $0."); render(); return; }
+      var datos={operacionId:d.op.id,tipo:d.tipo,monto:d.monto,motivo:motivo};
+      var comando={id:UI.borradores.devolucion,tipo:"RegistrarDevolucion",entidad:"Devolución",
+        actorId:UI.personaId,revisionEsperada:UI.revisionFormulario,datos:datos};
+      var r=ejecutarComando(comando,function(estado){
+        var op=estado.entidades.operaciones.filter(function(x){return x.id===d.op.id})[0];
+        var saldo=op.total-op.devueltoAcumulado;
+        if(d.monto>saldo) throw new Error("El monto supera el saldo devolvible ("+fmt$(saldo)+").");
+        var comRestada=saldo>0?Math.round(op.comisionNeta*d.monto/saldo):0;
+        var q=estado.entidades.quincenas.filter(function(x){return x.id===op.quincenaId})[0];
+        var aplicaEn=q.estado==="Cerrada"
+          ? quincenaAbiertaDesde(estado,quincenaSiguiente(op.quincenaId)).id
+          : op.quincenaId;
+        var dev={ id:uid("dev"), operacionId:op.id, nroCorrelativo:op.nroCorrelativo,
+          personaId:op.personaId, tipo:d.tipo, monto:d.monto, comisionRestada:comRestada,
+          motivo:motivo||"Sin motivo", fechaHora:new Date().toISOString(),
+          quincenaOperacion:op.quincenaId, aplicaEnQuincena:aplicaEn };
+        estado.entidades.devoluciones.push(dev);
+        if(q.estado==="Cerrada"){
+          estado.entidades.descuentos.push({ id:uid("dsc"), personaId:op.personaId,
+            monto:-comRestada, quincenaId:aplicaEn, operacionId:op.id, devolucionId:dev.id,
+            concepto:"Descuento por devolución de la operación N.º "+op.nroCorrelativo+" (quincena cerrada)" });
+          registrarEvento(estado,comando.id,"Operación N.º "+op.nroCorrelativo,"Liquidada","Liquidada",
+            "Devolución sobre quincena cerrada: descuento en la siguiente");
+          return "Devolución registrada. Descuento de "+fmt$(comRestada)+
+            " en la próxima quincena abierta ("+etiquetaQuincena(aplicaEn)+").";
+        }
+        var anterior=op.estado;
+        op.devueltoAcumulado+=d.monto;
+        op.comisionNeta=Math.max(0,op.comisionNeta-comRestada);
+        if(d.tipo==="total"||op.devueltoAcumulado>=op.total) op.estado="Devuelta";
+        registrarEvento(estado,comando.id,"Operación N.º "+op.nroCorrelativo,anterior,op.estado,
+          "Devolución "+d.tipo+" de "+fmt$(d.monto));
+        return "Devolución "+d.tipo+" registrada; se restaron "+fmt$(comRestada)+" de comisión.";
+      });
+      if(r.ok){ toast(r.resultado); renovarBorradores(); }
+      else mensaje("error",r.error);
+      render();
+    });
+  }
+  $("#btn-ajuste").addEventListener("click",function(){
+    var personaId=$("#aju-persona").value;
+    var monto=parseInt($("#aju-monto").value,10)||0;
+    var concepto=$("#aju-concepto").value.trim();
+    if(!monto){ mensaje("error","El ajuste debe tener un monto distinto de $0."); render(); return; }
+    if(!concepto){ mensaje("error","Escribí el concepto del ajuste."); render(); return; }
+    var comando={id:uid("cmd-aju"),tipo:"CrearAjuste",entidad:"Ajuste",
+      actorId:UI.personaId,revisionEsperada:S.revision,
+      datos:{personaId:personaId,monto:monto,concepto:concepto}};
+    var r=ejecutarComando(comando,function(estado){
+      var q=quincenaAbiertaDesde(estado,quincenaActualId());
+      estado.entidades.ajustes.push({ id:uid("aju"), personaId:personaId, monto:monto,
+        quincenaId:q.id, operacionId:null, concepto:"Corrección: "+concepto,
+        fechaHora:new Date().toISOString() });
+      registrarEvento(estado,comando.id,"Ajuste de "+nombrePersona(personaId),"—","Registrado",concepto);
+      return "Ajuste de "+fmt$(monto)+" creado para "+nombrePersona(personaId)+".";
+    });
+    if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+    render();
+  });
+}
+
+/* ---------- reglas (encargado) ---------- */
+function vistaReglas(){
+  var r=S.entidades.reglas;
+  function campo(id,etiqueta,valor,paso){
+    return '<div class="campo"><label for="'+id+'">'+etiqueta+'</label>'+
+      '<input type="number" id="'+id+'" step="'+(paso||"1")+'" min="0" value="'+valor+'" inputmode="decimal"></div>';
+  }
+  var html='<h2 class="titulo">Reglas de comisión</h2>'+
+    '<div class="msg aviso"><b>Afecta solo a operaciones futuras.</b> Cada operación congela precios y reglas al confirmarse; cambiar un porcentaje no toca lo ya registrado ni las quincenas cerradas.</div>'+
+    '<section class="card"><h3>Copias — comisión fija por unidad</h3><div class="grid3">'+
+    campo("reg-copia-comun","Copia común $",r.copiaComun,50)+
+    campo("reg-copia-doble-paleta","Copia doble paleta $",r.copiaDoblePaleta,50)+
+    campo("reg-copia-seguridad","Copia de seguridad $",r.copiaSeguridad,50)+
+    campo("reg-copia-codificada","Copia codificada de auto $",r.copiaCodificada,100)+
+    '</div><h3>Porcentajes</h3><div class="grid3">'+
+    campo("reg-cerraduras","Cerraduras %",r.cerradurasPct,0.5)+
+    campo("reg-insumos","Insumos %",r.insumosPct,0.5)+
+    campo("reg-domicilio","Domicilio % sobre mano de obra",r.domicilioPct,0.5)+
+    campo("reg-recargo","Recargo nocturno/domingo (puntos)",r.recargoNocturnoPts,0.5)+
+    campo("reg-desc-revision","Descuento que pasa a revisión %",r.descuentoRevisionPct,0.5)+
+    campo("reg-desc-max","Descuento máximo %",r.descuentoMaxPct,0.5)+
+    '</div><h3>Precios del catálogo (afectan solo a operaciones futuras)</h3><div class="grid3">'+
+    S.entidades.catalogo.map(function(c){
+      return campo("reg-precio-"+c.id,esc(c.nombre)+" $",c.precio,100);
+    }).join("")+
+    '</div><button type="button" class="btn oro" id="btn-reglas">Guardar reglas y precios</button></section>';
+  var propuestas=S.entidades.propuestas;
+  html+='<section class="card"><h3>Propuestas de cambio</h3>';
+  if(!propuestas.length) html+='<div class="vacio"><b>Sin propuestas</b>No hay cambios propuestos.</div>';
+  else html+='<div class="planilla">'+propuestas.map(function(p){
+    return '<div class="fila"><div><span class="nombre">'+esc(p.registro)+' · v'+p.version+'</span> '+
+      pillEstado(p.decision)+'<div class="detalle">'+esc(p.cambios)+
+      (p.motivo?" · motivo: "+esc(p.motivo):"")+
+      (p.creadorId?" · propuso "+esc(nombrePersona(p.creadorId)):"")+
+      (p.decisorId?" · decidió "+esc(nombrePersona(p.decisorId)):"")+'</div>'+
+      (p.decision==="Pendiente"
+        ? '<div class="fila-btns" style="margin-top:7px">'+
+          '<button type="button" class="btn verde chico" data-propuesta-aprobar="'+p.id+'">Aprobar y aplicar</button>'+
+          '<button type="button" class="btn rojo chico" data-propuesta-rechazar="'+p.id+'">Rechazar</button></div>'
+        : "")+
+      '</div></div>';
+  }).join("")+'</div>';
+  html+='</section>';
+  return html;
+}
+function enlazarReglas(){
+  $("#btn-reglas").addEventListener("click",function(){
+    function num(id){return parseFloat($("#"+id).value)}
+    var nuevas={ copiaComun:num("reg-copia-comun"), copiaDoblePaleta:num("reg-copia-doble-paleta"),
+      copiaSeguridad:num("reg-copia-seguridad"), copiaCodificada:num("reg-copia-codificada"),
+      cerradurasPct:num("reg-cerraduras"),
+      insumosPct:num("reg-insumos"), domicilioPct:num("reg-domicilio"),
+      recargoNocturnoPts:num("reg-recargo"), descuentoRevisionPct:num("reg-desc-revision"),
+      descuentoMaxPct:num("reg-desc-max") };
+    var invalido=Object.keys(nuevas).some(function(k){return isNaN(nuevas[k])||nuevas[k]<0});
+    if(invalido){ mensaje("error","Todas las reglas deben ser números mayores o iguales a 0."); render(); return; }
+    if(nuevas.descuentoMaxPct<nuevas.descuentoRevisionPct){
+      mensaje("error","El descuento máximo no puede ser menor que el umbral de revisión."); render(); return; }
+    var precios={};
+    S.entidades.catalogo.forEach(function(c){ precios[c.id]=Math.round(num("reg-precio-"+c.id)); });
+    if(Object.keys(precios).some(function(k){return isNaN(precios[k])||precios[k]<0})){
+      mensaje("error","Todos los precios deben ser números mayores o iguales a 0."); render(); return; }
+    var comando={id:UI.borradores.reglas,tipo:"CambiarReglas",entidad:"Reglas",
+      actorId:UI.personaId,revisionEsperada:UI.revisionFormulario,
+      datos:{reglas:nuevas,precios:precios}};
+    var r=ejecutarComando(comando,function(estado){
+      estado.entidades.reglas=nuevas;
+      estado.entidades.catalogo.forEach(function(c){
+        if(precios[c.id]!=null) c.precio=precios[c.id]; });
+      registrarEvento(estado,comando.id,"Reglas de comisión","v anterior","v nueva",
+        "Afecta solo a operaciones futuras");
+      return "Reglas actualizadas. Afecta solo a operaciones futuras.";
+    });
+    if(r.ok){ toast(r.resultado); renovarBorradores(); } else mensaje("error",r.error);
+    render();
+  });
+  $$("[data-propuesta-aprobar],[data-propuesta-rechazar]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var aprobar=b.hasAttribute("data-propuesta-aprobar");
+      var pid=b.getAttribute(aprobar?"data-propuesta-aprobar":"data-propuesta-rechazar");
+      var comando={id:uid("cmd-pro"),tipo:"DecidirPropuesta",entidad:"Propuesta",
+        actorId:UI.personaId,revisionEsperada:S.revision,datos:{id:pid,aprobar:aprobar}};
+      var r=ejecutarComando(comando,function(estado){
+        var p=estado.entidades.propuestas.filter(function(x){return x.id===pid})[0];
+        if(!p||p.decision!=="Pendiente") throw new Error("La propuesta ya fue decidida.");
+        p.decision=aprobar?"Aprobada":"Rechazada"; p.decisorId=UI.personaId;
+        if(aprobar&&p.aplicar){
+          Object.keys(p.aplicar).forEach(function(k){estado.entidades.reglas[k]=p.aplicar[k]});
+        }
+        if(aprobar&&p.aplicarAjuste){
+          var qAj=quincenaAbiertaDesde(estado,quincenaActualId());
+          estado.entidades.ajustes.push({ id:uid("aju"),
+            personaId:p.aplicarAjuste.personaId, monto:p.aplicarAjuste.monto,
+            quincenaId:qAj.id, operacionId:p.aplicarAjuste.operacionId||null,
+            concepto:"Corrección: "+p.aplicarAjuste.concepto,
+            fechaHora:new Date().toISOString() });
+        }
+        registrarEvento(estado,comando.id,"Propuesta v"+p.version,"Pendiente",p.decision,p.cambios);
+        return "Propuesta "+p.decision.toLowerCase()+"."+
+          (aprobar?" La nueva regla afecta solo a operaciones futuras.":"");
+      });
+      if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+      render();
+    });
+  });
+}
+
+/* ---------- anticipos (encargado) ---------- */
+function vistaAnticipos(){
+  var html='<h2 class="titulo">Anticipos</h2>'+
+    '<p class="bajada">Cada anticipo se descuenta una sola vez, en la primera liquidación que se cierra después de su fecha. '+
+    'Si supera la comisión, el neto queda en $0 y el saldo pasa a la quincena siguiente.</p>'+
+    '<section class="card"><h3>Registrar anticipo</h3><div class="grid3">'+
+    '<div class="campo"><label for="ant-persona">Persona</label><select id="ant-persona">'+
+      S.entidades.personas.filter(function(p){return p.rol!=="encargado"}).map(function(p){
+        return '<option value="'+p.id+'">'+esc(p.nombre)+"</option>"}).join("")+'</select></div>'+
+    '<div class="campo"><label for="ant-monto">Monto $</label>'+
+      '<input type="number" id="ant-monto" min="0" step="1000" value="30000" inputmode="numeric"></div>'+
+    '<div class="campo"><label for="ant-fecha">Fecha</label>'+
+      '<input type="date" id="ant-fecha" value="'+aInputLocal(new Date()).slice(0,10)+'"></div>'+
+    '</div><button type="button" class="btn oro" id="btn-anticipo">Registrar anticipo</button></section>';
+  var lista=S.entidades.anticipos.slice().sort(function(a,b){return a.fecha<b.fecha?1:-1});
+  html+='<section class="card"><h3>Anticipos cargados ('+lista.length+')</h3>';
+  if(!lista.length) html+='<div class="vacio"><b>Sin anticipos</b>Todavía no se registró ninguno.</div>';
+  else html+='<div class="planilla">'+lista.map(function(a){
+    return '<div class="fila"><div><span class="nombre">'+esc(nombrePersona(a.personaId))+'</span> '+
+      pillEstado(a.estado)+'<div class="detalle">'+fmtFecha(a.fecha)+
+      ' · quincena '+esc(etiquetaQuincena(a.quincenaId))+
+      (a.aplicadoEnLiquidacion?" · descontado en su liquidación":" · se descuenta al cerrar la quincena")+
+      '</div></div><div class="monto grande">'+fmt$(a.monto)+'</div></div>';
+  }).join("")+'</div>';
+  html+='</section>';
+  return html;
+}
+function enlazarAnticipos(){
+  $("#btn-anticipo").addEventListener("click",function(){
+    var personaId=$("#ant-persona").value;
+    var monto=parseInt($("#ant-monto").value,10)||0;
+    var fechaVal=$("#ant-fecha").value;
+    if(monto<=0){ mensaje("error","El anticipo debe ser mayor a $0."); render(); return; }
+    if(!fechaVal){ mensaje("error","Completá la fecha del anticipo."); render(); return; }
+    var fechaISO=new Date(fechaVal+"T12:00:00").toISOString();
+    var datos={personaId:personaId,monto:monto,fecha:fechaISO};
+    var comando={id:UI.borradores.anticipo,tipo:"RegistrarAnticipo",entidad:"Anticipo",
+      actorId:UI.personaId,revisionEsperada:UI.revisionFormulario,datos:datos};
+    var r=ejecutarComando(comando,function(estado){
+      /* Se descuenta en la primera liquidación que se cierra después de su fecha. */
+      var q=quincenaAbiertaDesde(estado,quincenaIdDe(fechaISO));
+      estado.entidades.anticipos.push({ id:uid("ant"), personaId:personaId, monto:monto,
+        fecha:fechaISO, quincenaId:q.id, estado:"Pendiente", aplicadoEnLiquidacion:null });
+      registrarEvento(estado,comando.id,"Anticipo de "+nombrePersona(personaId),"—","Pendiente",
+        fmt$(monto)+" · quincena "+q.etiqueta);
+      return "Anticipo de "+fmt$(monto)+" registrado para "+nombrePersona(personaId)+".";
+    });
+    if(r.ok){ toast(r.resultado); renovarBorradores(); } else mensaje("error",r.error);
+    render();
+  });
+}
+
+/* ---------- liquidaciones (encargado) ---------- */
+function vistaLiquidaciones(){
+  if(!UI.quincenaSel) UI.quincenaSel=quincenaActualId();
+  var qid=UI.quincenaSel;
+  var q=S.entidades.quincenas.filter(function(x){return x.id===qid})[0];
+  var filas=filasLiquidacion(S,qid);
+  var html='<h2 class="titulo">Liquidaciones por quincena</h2>'+
+    '<p class="bajada">Comisión de mostrador + domicilio + ajustes − anticipos − saldo anterior. '+
+    'El neto nunca es negativo: el saldo pasa a la quincena siguiente.</p>'+
+    '<div class="barra-filtros"><div class="campo"><label for="liq-quincena">Quincena</label>'+
+    selectorQuincena("liq-quincena",qid)+'</div>'+
+    '<div style="padding-bottom:4px">'+(q?pillEstado(q.estado):"")+'</div></div>';
+  if(q&&q.estado==="Cerrada")
+    html+='<div class="msg aviso">Esta quincena ya está cerrada. No admite operaciones nuevas ni cambios retroactivos; las correcciones van como ajuste en la quincena abierta.</div>';
+  if(!filas.length){
+    html+='<div class="vacio"><b>Sin liquidaciones</b>No hay personas para liquidar en esta quincena.</div>';
+    return html;
+  }
+  var totalNeto=0;
+  html+=filas.map(function(f){
+    totalNeto+=f.neto;
+    return '<section class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">'+
+      '<h3 style="margin:0">'+esc(nombrePersona(f.personaId))+' '+pillEstado(f.estado)+'</h3>'+
+      '<div class="monto grande oro">'+fmt$(f.neto)+'</div></div>'+
+      '<div class="planilla" style="margin-top:10px">'+
+      filaLiq("Comisión mostrador ("+f.cantOperaciones+" ventas)",f.comisionMostrador)+
+      (f.detalle
+        ? filaLiq("· Copias ("+f.detalle.copias.cantidad+", monto fijo)",f.detalle.copias.comision)+
+          filaLiq("· Cerraduras ("+f.detalle.cerraduras.cantidad+")",f.detalle.cerraduras.comision)+
+          filaLiq("· Insumos ("+f.detalle.insumos.cantidad+")",f.detalle.insumos.comision)
+        : "")+
+      filaLiq("Comisión domicilio ("+f.cantOrdenes+" órdenes, solo mano de obra)",f.comisionDomicilio)+
+      (f.detalle
+        ? filaLiq("· Base elegible: mano de obra (materiales "+fmt$(f.detalle.domicilio.materiales)+" sin comisión)",
+            f.detalle.domicilio.baseManoObra)
+        : "")+
+      (f.ajustes?filaLiq("Ajustes y descuentos",f.ajustes):"")+
+      (f.anticipos?filaLiq("Anticipos descontados",-f.anticipos):"")+
+      (f.saldoAnterior?filaLiq("Saldo arrastrado de la quincena anterior",-f.saldoAnterior):"")+
+      (f.saldoArrastrado?filaLiq("Saldo que pasa a la quincena siguiente",f.saldoArrastrado):"")+
+      '<div class="fila total"><div class="nombre">Neto a pagar</div>'+
+      '<div class="monto grande">'+fmt$(f.neto)+'</div></div></div>'+
+      (q&&q.estado==="Cerrada"&&f.estado==="Pendiente"
+        ? '<div class="fila-btns" style="margin-top:13px"><button type="button" class="btn verde" data-pagar="'+f.id+'">Marcar como Pagada</button></div>'
+        : "")+
+      '</section>';
+  }).join("");
+  html+='<section class="card"><div class="planilla"><div class="fila total" style="border-top:none">'+
+    '<div><span class="nombre">Total de la quincena</span>'+
+    '<div class="detalle">Concilia con el panel de la misma quincena.</div></div>'+
+    '<div class="monto grande verde">'+fmt$(totalNeto)+'</div></div></div></section>';
+  html+='<div class="fila-btns" style="margin:0 0 16px">'+
+    '<button type="button" class="btn suave" id="btn-csv-liquidaciones">Descargar CSV de la quincena</button></div>';
+  if(q&&q.estado==="Abierta"){
+    if(UI.confirmarCierre===qid){
+      html+='<div class="msg error"><b>Cierre irreversible.</b> Al cerrar «'+esc(q.etiqueta)+
+        '» las operaciones quedan liquidadas, los anticipos se descuentan una vez y no se podrán cargar operaciones con fecha de esta quincena.'+
+        '<div class="fila-btns" style="margin-top:11px">'+
+        '<button type="button" class="btn rojo" id="btn-cerrar-confirmar">Sí, cerrar quincena</button>'+
+        '<button type="button" class="btn suave" id="btn-cerrar-cancelar">Cancelar</button></div></div>';
+    }else{
+      html+='<button type="button" class="btn oro" id="btn-cerrar" style="font-size:1.08rem;padding:13px 28px">Cerrar quincena</button>'+
+        '<p style="color:var(--gris)">El cierre es irreversible y genera las liquidaciones de cada persona.</p>';
+    }
+  }
+  return html;
+}
+function filaLiq(etiqueta,monto){
+  return '<div class="fila"><div>'+esc(etiqueta)+'</div>'+
+    '<div class="monto'+(monto<0?" rojo":"")+'">'+fmt$(monto)+'</div></div>';
+}
+function enlazarLiquidaciones(){
+  var btnCsv=$("#btn-csv-liquidaciones");
+  if(btnCsv) btnCsv.addEventListener("click",function(){
+    var qid=UI.quincenaSel, filas=filasLiquidacion(S,qid);
+    var lineas=["persona;quincena;comision_mostrador;comision_domicilio;ajustes;anticipos;saldo_anterior;neto;saldo_siguiente;estado"];
+    filas.forEach(function(f){
+      lineas.push([nombrePersona(f.personaId),etiquetaQuincena(qid),f.comisionMostrador,
+        f.comisionDomicilio,f.ajustes,f.anticipos,f.saldoAnterior,f.neto,
+        f.saldoArrastrado,f.estado].join(";"));
+    });
+    descargar("liquidaciones-"+qid+".csv",lineas.join("\n"),"text/csv");
+    toast("CSV de liquidaciones descargado; concilia con esta pantalla.");
+  });
+  $("#liq-quincena").addEventListener("change",function(){
+    UI.quincenaSel=this.value; UI.confirmarCierre=null; render(); });
+  var btnCerrar=$("#btn-cerrar");
+  if(btnCerrar) btnCerrar.addEventListener("click",function(){
+    UI.confirmarCierre=UI.quincenaSel; render(); });
+  var btnCancelar=$("#btn-cerrar-cancelar");
+  if(btnCancelar) btnCancelar.addEventListener("click",function(){
+    UI.confirmarCierre=null; render(); });
+  var btnConfirmar=$("#btn-cerrar-confirmar");
+  if(btnConfirmar) btnConfirmar.addEventListener("click",function(){
+    var qid=UI.quincenaSel;
+    var comando={id:uid("cmd-cierre"),tipo:"CerrarQuincena",entidad:"Quincena",
+      actorId:UI.personaId,revisionEsperada:S.revision,datos:{quincenaId:qid}};
+    var r=ejecutarComando(comando,function(estado){
+      var q=estado.entidades.quincenas.filter(function(x){return x.id===qid})[0];
+      if(!q) throw new Error("La quincena no existe.");
+      if(q.estado==="Cerrada"){
+        /* cierre repetido: idempotente, los montos no cambian */
+        return "Esta quincena ya está cerrada; las liquidaciones quedaron como estaban.";
+      }
+      var filas=calcularFilasLiquidacion(estado,qid);
+      filas.forEach(function(f){
+        f.estado="Pendiente";
+        var existente=estado.entidades.liquidaciones.filter(function(l){return l.id===f.id})[0];
+        if(existente) Object.assign(existente,f); else estado.entidades.liquidaciones.push(f);
+      });
+      estado.entidades.operaciones.concat(estado.entidades.ordenes).forEach(function(o){
+        if(o.quincenaId===qid&&o.estado==="Registrada") o.estado="Liquidada"; });
+      estado.entidades.anticipos.forEach(function(a){
+        if(a.quincenaId===qid&&a.estado==="Pendiente"){
+          a.estado="Aplicado"; a.aplicadoEnLiquidacion="liq-"+qid+"-"+a.personaId; } });
+      q.estado="Cerrada"; q.cerradaEn=new Date().toISOString();
+      estado.entidades.cierres.push({ id:uid("cie"), quincenaId:qid,
+        fechaHora:new Date().toISOString(), actorId:UI.personaId });
+      registrarEvento(estado,comando.id,"Quincena "+q.etiqueta,"Abierta","Cerrada","Cierre de quincena");
+      var total=filas.reduce(function(s,f){return s+f.neto},0);
+      return "Quincena "+q.etiqueta+" cerrada. Total a pagar: "+fmt$(total)+".";
+    });
+    UI.confirmarCierre=null;
+    if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+    render();
+  });
+  $$("[data-pagar]").forEach(function(b){b.addEventListener("click",function(){
+    var liqId=b.getAttribute("data-pagar");
+    var comando={id:uid("cmd-pago"),tipo:"MarcarPagada",entidad:"Liquidación",
+      actorId:UI.personaId,revisionEsperada:S.revision,datos:{id:liqId}};
+    var r=ejecutarComando(comando,function(estado){
+      var liq=estado.entidades.liquidaciones.filter(function(l){return l.id===liqId})[0];
+      if(!liq) throw new Error("La liquidación no existe.");
+      if(liq.estado==="Pagada") return "La liquidación de "+nombrePersona(liq.personaId)+" ya estaba pagada.";
+      liq.estado="Pagada";
+      registrarEvento(estado,comando.id,"Liquidación de "+nombrePersona(liq.personaId),
+        "Pendiente","Pagada","Pago registrado");
+      return "Liquidación de "+nombrePersona(liq.personaId)+" marcada como Pagada ("+fmt$(liq.neto)+").";
+    });
+    if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+    render();
+  })});
+}
+
+/* ---------- equipo: fichas de persona (encargado) ---------- */
+function vistaEquipo(){
+  var rolNombre={vendedor:"Vendedor de mostrador",tecnico:"Técnico a domicilio",encargado:"Encargado"};
+  var html='<h2 class="titulo">Equipo</h2>'+
+    '<p class="bajada">Ficha de cada persona: nombre de ejemplo, rol y fecha de ingreso. '+
+    'Archivar oculta a la persona de los selectores sin borrar su historial ni sus liquidaciones.</p>'+
+    '<section class="card"><h3>Personas ('+S.entidades.personas.length+')</h3><div class="planilla">'+
+    S.entidades.personas.map(function(per){
+      var cant=S.entidades.operaciones.concat(S.entidades.ordenes)
+        .filter(function(o){return o.personaId===per.id}).length;
+      return '<div class="fila"><div><span class="nombre">'+esc(per.nombre)+'</span> '+
+        (per.archivada?pillEstado("Anulado").replace("Anulado","Archivada"):"")+
+        '<div class="detalle">'+rolNombre[per.rol]+' · ingreso '+fmtFecha(per.fechaIngreso)+
+        ' · '+cant+' operaciones en el historial</div>'+
+        (per.rol!=="encargado"
+          ? '<div class="fila-btns" style="margin-top:7px"><button type="button" class="btn suave chico" data-archivar-persona="'+per.id+'">'+
+            (per.archivada?"Desarchivar":"Archivar")+'</button></div>' : "")+
+        '</div></div>';
+    }).join("")+'</div></section>'+
+    '<section class="card"><h3>Agregar persona</h3><div class="grid3">'+
+    '<div class="campo"><label for="equipo-nombre">Nombre</label>'+
+      '<input type="text" id="equipo-nombre" placeholder="Ej.: Vendedor D"></div>'+
+    '<div class="campo"><label for="equipo-rol">Rol</label><select id="equipo-rol">'+
+      '<option value="vendedor">Vendedor de mostrador</option>'+
+      '<option value="tecnico">Técnico a domicilio</option></select></div>'+
+    '<div class="campo"><label for="equipo-ingreso">Fecha de ingreso</label>'+
+      '<input type="date" id="equipo-ingreso" value="'+aInputLocal(new Date()).slice(0,10)+'"></div>'+
+    '</div><button type="button" class="btn oro" id="btn-agregar-persona">Agregar persona</button></section>';
+  return html;
+}
+function enlazarEquipo(){
+  $("#btn-agregar-persona").addEventListener("click",function(){
+    var nombre=$("#equipo-nombre").value.trim();
+    var rol=$("#equipo-rol").value;
+    var ingreso=$("#equipo-ingreso").value;
+    if(!nombre){ mensaje("error","Escribí el nombre de la persona."); render(); return; }
+    if(!ingreso){ mensaje("error","Completá la fecha de ingreso."); render(); return; }
+    var comando={id:uid("cmd-persona"),tipo:"AgregarPersona",entidad:"Persona",
+      actorId:UI.personaId,revisionEsperada:S.revision,
+      datos:{nombre:nombre,rol:rol,fechaIngreso:ingreso}};
+    var r=ejecutarComando(comando,function(estado){
+      estado.entidades.personas.push({ id:uid("per"), nombre:nombre, rol:rol,
+        fechaIngreso:ingreso, archivada:false });
+      registrarEvento(estado,comando.id,"Persona "+nombre,"—","Activa","Alta de ficha");
+      return nombre+" se sumó al equipo.";
+    });
+    if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+    render();
+  });
+  $$("[data-archivar-persona]").forEach(function(b){b.addEventListener("click",function(){
+    var pid=b.getAttribute("data-archivar-persona");
+    var comando={id:uid("cmd-arch-per"),tipo:"ArchivarPersona",entidad:"Persona",
+      actorId:UI.personaId,revisionEsperada:S.revision,datos:{id:pid}};
+    var r=ejecutarComando(comando,function(estado){
+      var per=estado.entidades.personas.filter(function(x){return x.id===pid})[0];
+      per.archivada=!per.archivada;
+      registrarEvento(estado,comando.id,"Persona "+per.nombre,
+        per.archivada?"Activa":"Archivada",per.archivada?"Archivada":"Activa",
+        "Archivo sin borrado físico");
+      return per.archivada? per.nombre+" archivada (historial conservado)."
+                          : per.nombre+" desarchivada.";
+    });
+    if(r.ok) toast(r.resultado); else mensaje("error",r.error);
+    render();
+  })});
+}
+
+/* ---------- métricas ---------- */
+function vistaMetricas(){
+  if(!UI.quincenaMetricas) UI.quincenaMetricas=quincenaActualId();
+  var qid=UI.quincenaMetricas, r=resumenQuincena(qid);
+  var html='<h2 class="titulo">Métricas</h2>'+
+    '<p class="bajada">Indicadores de la quincena elegida. Cuando no hay datos, se muestra «Sin datos» en lugar de 0% o promedio $0.</p>'+
+    '<div class="barra-filtros"><div class="campo"><label for="met-quincena">Quincena</label>'+
+    selectorQuincena("met-quincena",qid)+'</div></div>';
+  html+='<div class="kpis">'+
+    kpi("Ticket promedio mostrador","",r.ticketMostrador==null?"Sin datos":fmt$(r.ticketMostrador),
+        r.cantOperaciones+" ventas válidas")+
+    kpi("Ticket promedio domicilio","metal",r.ticketDomicilio==null?"Sin datos":fmt$(r.ticketDomicilio),
+        r.totalOrdenes+" órdenes")+
+    kpi("Órdenes nocturnas / domingo","rojo",r.totalOrdenes?String(r.nocturnas):"Sin datos",
+        r.totalOrdenes?fmtPct(r.nocturnas/r.totalOrdenes*100)+" de los domicilios":"Sin órdenes")+
+    kpi("Comisión / facturación","verde",r.facturacion?fmtPct(r.comisiones/r.facturacion*100):"Sin datos",
+        fmt$(r.comisiones)+" sobre "+fmt$(r.facturacion))+
+  '</div>';
+  html+='<section class="card"><h3>Facturación y comisión por línea</h3><div class="planilla">'+
+    Object.keys(LINEAS).map(function(l){
+      var d=r.porLinea[l];
+      return '<div class="fila"><div><span class="nombre">'+LINEAS[l]+'</span>'+
+        '<div class="detalle">'+d.cantidad+' operaciones · comisión '+fmt$(d.comision)+
+        ' · comisión/facturación '+(d.facturacion?fmtPct(d.comision/d.facturacion*100):"Sin datos")+
+        '</div></div><div class="monto grande">'+fmt$(d.facturacion)+'</div></div>';
+    }).join("")+'</div></section>';
+  /* ranking */
+  var ranking=S.entidades.personas.filter(function(p){return p.rol!=="encargado"}).map(function(p){
+    var com=0,cant=0;
+    S.entidades.operaciones.concat(S.entidades.ordenes).forEach(function(o){
+      if(o.personaId===p.id&&o.quincenaId===qid&&
+         (o.estado==="Registrada"||o.estado==="Liquidada")){ com+=o.comisionNeta; cant++; }});
+    return {persona:p,comision:com,cantidad:cant};
+  }).sort(function(a,b){return b.comision-a.comision});
+  html+='<section class="card"><h3>Ranking de comisiones</h3>';
+  if(!ranking.some(function(x){return x.cantidad>0}))
+    html+='<div class="vacio"><b>Sin datos</b>No hay operaciones en esta quincena.</div>';
+  else html+=ranking.map(function(x,i){
+    return '<div class="fila-rank"><span class="rank-num">'+(i+1)+'</span>'+
+      '<div style="flex:1"><span class="nombre" style="font-weight:700">'+esc(x.persona.nombre)+'</span>'+
+      '<div class="detalle" style="color:#5A6167;font-size:.9rem">'+
+      (x.persona.rol==="vendedor"?"Mostrador":"Domicilio")+' · '+x.cantidad+' operaciones</div></div>'+
+      '<div class="monto grande">'+fmt$(x.comision)+'</div></div>';
+  }).join("");
+  html+='</section>';
+  /* gráfico 6 quincenas */
+  var ultimas=S.entidades.quincenas.slice(-6);
+  var datos=ultimas.map(function(q){ var rr=resumenQuincena(q.id);
+    return {q:q,facturacion:rr.facturacion,comisiones:rr.comisiones}; });
+  var max=Math.max.apply(null,datos.map(function(d){return d.facturacion}).concat([1]));
+  var W=720,H=300,base=248,anchoBarra=64,espacio=W/Math.max(1,datos.length);
+  var barras=datos.map(function(d,i){
+    var h=Math.round(d.facturacion/max*190), x=Math.round(i*espacio+(espacio-anchoBarra)/2);
+    var hc=Math.round(d.comisiones/max*190);
+    return '<rect x="'+x+'" y="'+(base-h)+'" width="'+anchoBarra+'" height="'+h+'" rx="6" fill="#2E3338"/>'+
+      '<rect x="'+x+'" y="'+(base-hc)+'" width="'+anchoBarra+'" height="'+hc+'" rx="6" fill="#C9A227"/>'+
+      '<text x="'+(x+anchoBarra/2)+'" y="'+(base-h-9)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#2E3338">'+
+        fmt$(d.facturacion)+'</text>'+
+      '<text x="'+(x+anchoBarra/2)+'" y="'+(base+24)+'" text-anchor="middle" font-size="14" fill="#5A6167">'+
+        esc(d.q.etiqueta.replace(/ \d{4}$/,""))+'</text>'+
+      '<text x="'+(x+anchoBarra/2)+'" y="'+(base+44)+'" text-anchor="middle" font-size="13" fill="#9A7B14">com. '+
+        fmt$(d.comisiones)+'</text>';
+  }).join("");
+  html+='<section class="card"><h3>Últimas 6 quincenas</h3>'+
+    '<p class="bajada" style="margin-bottom:8px">Barra oscura: facturación. Tramo dorado: comisiones devengadas.</p>'+
+    (datos.some(function(d){return d.facturacion>0})
+      ? '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico de facturación y comisiones de las últimas 6 quincenas">'+
+        '<line x1="8" y1="'+base+'" x2="'+(W-8)+'" y2="'+base+'" stroke="#DDD6C6" stroke-width="2"/>'+barras+"</svg>"
+      : '<div class="vacio"><b>Sin datos</b>Todavía no hay facturación para graficar.</div>')+
+    '</section>';
+  return html;
+}
+function enlazarMetricas(){
+  $("#met-quincena").addEventListener("change",function(){
+    UI.quincenaMetricas=this.value; render(); });
+}
+
+/* ---------- pruebas de dominio: fixtures aisladas ---------- */
+function correrPruebasDominio(){
+  var pruebas=[];
+  function probar(nombre,condicion,detalle){
+    pruebas.push({nombre:nombre,ok:!!condicion,detalle:detalle}); }
+  var reglas20=JSON.parse(JSON.stringify(REGLAS_DEFECTO));
+  reglas20.domicilioPct=20;
+  var lunes="2026-12-14T11:00:00"; /* lunes, franja diurna */
+  var domingo="2026-12-13T11:30:00"; /* domingo */
+  var fixture=comisionDomicilio(1000,lunes,"Diurna",reglas20);
+  probar("Comisión por componente (fixture)",
+    fixture.monto===200,
+    "Mano de obra $1.000 + materiales $500 al 20% sobre mano de obra devenga "+
+    fmt$(fixture.monto)+" (no $300 sobre el total).");
+  var caso=comisionDomicilio(30000,domingo,"Diurna",REGLAS_DEFECTO);
+  probar("Caso resuelto del briefing",
+    caso.monto===9000&&caso.pct===30,
+    "Técnico A, apertura un domingo: mano de obra $30.000 + cerradura de embutir "+
+    "$38.000 = $68.000; comisión 30% de la mano de obra = "+fmt$(caso.monto)+".");
+  var nocturna=comisionDomicilio(30000,"2026-12-14T22:00:00","Nocturna",REGLAS_DEFECTO);
+  var diurna=comisionDomicilio(30000,lunes,"Diurna",REGLAS_DEFECTO);
+  probar("Recargo nocturno/domingo +5 puntos",
+    nocturna.pct===30&&diurna.pct===25,
+    "Nocturna "+nocturna.pct+"% ("+fmt$(nocturna.monto)+") vs. diurna "+
+    diurna.pct+"% ("+fmt$(diurna.monto)+") sobre la misma mano de obra.");
+  /* anticipo mayor que la comisión + cierre repetido, en estado fixture */
+  function estadoFixture(){
+    return { schemaVersion:2, revision:1, eventos:[], comandosAplicados:[],
+      entidades:{ personas:[{id:"per-fix",nombre:"Técnico A",rol:"tecnico",
+          fechaIngreso:"2024-01-01",archivada:false}],
+        operaciones:[], ordenes:[{ id:"ord-fix", nroCorrelativo:1, fechaHora:lunes,
+          tipo:"Apertura de puerta", barrio:"Centro", franja:"Diurna",
+          manoObra:1000, materiales:500, total:1500, personaId:"per-fix",
+          estado:"Registrada", quincenaId:"2026-12-1", comision:200,
+          comisionNeta:200, pctAplicado:20, recargo:false, archivada:false }],
+        quincenas:[{id:"2026-12-1",etiqueta:"1–15 dic 2026",estado:"Abierta",cerradaEn:null}],
+        liquidaciones:[], devoluciones:[], anticipos:[], ajustes:[],
+        descuentos:[], cierres:[], comandos:[], propuestas:[],
+        reglas:reglas20, catalogo:CATALOGO, proximoNro:2 } };
+  }
+  var ef=estadoFixture();
+  var fila1=calcularFilasLiquidacion(ef,"2026-12-1",{})[0];
+  ef.entidades.quincenas[0].estado="Cerrada";
+  ef.entidades.liquidaciones.push(fila1);
+  var fila2=filasLiquidacion(ef,"2026-12-1")[0]; /* cierre repetido */
+  probar("Cierre repetido mantiene el devengado",
+    fila1.comisionDomicilio===200&&fila2.comisionDomicilio===200&&fila2.neto===200,
+    "Al cerrar y volver a pedir la liquidación sigue en "+fmt$(fila2.neto)+".");
+  var ea=estadoFixture();
+  ea.entidades.ordenes[0].comisionNeta=14000; ea.entidades.ordenes[0].comision=14000;
+  ea.entidades.anticipos.push({id:"ant-fix",personaId:"per-fix",monto:20000,
+    fecha:lunes,quincenaId:"2026-12-1",estado:"Pendiente",aplicadoEnLiquidacion:null});
+  var filaAnt=calcularFilasLiquidacion(ea,"2026-12-1",{})[0];
+  probar("Anticipo mayor que la comisión",
+    filaAnt.neto===0&&filaAnt.saldoArrastrado===6000,
+    "Comisiones $14.000 y anticipo $20.000 → neto "+fmt$(filaAnt.neto)+
+    " y pasan "+fmt$(filaAnt.saldoArrastrado)+" a la quincena siguiente.");
+  probar("Idempotencia por id de comando",
+    hashDatos({a:1,b:2})===hashDatos({a:1,b:2})&&hashDatos({a:1})!==hashDatos({a:2}),
+    "Mismo id y mismos datos: un solo efecto y mismo resultado. "+
+    "Mismo id con datos distintos: rechazo sin escritura.");
+  var v1={ schemaVersion:1, entidades:{ personas:ef.entidades.personas,
+    operaciones:[{id:"op-v1",total:3500,personaId:"per-fix",estado:"Registrada",
+      quincenaId:"2026-12-1",fechaHora:lunes,comision:500}],
+    ordenes:[], quincenas:ef.entidades.quincenas, liquidaciones:[] } };
+  var migrado=validarSnapshot(v1)?null:migrarV1aV2(JSON.parse(JSON.stringify(v1)));
+  probar("Migración v1 → v2",
+    migrado&&migrado.revision===1&&migrado.eventos.length===0&&
+    migrado.comandosAplicados.length===0&&
+    migrado.entidades.operaciones[0].id==="op-v1"&&
+    migrado.entidades.operaciones[0].total===3500,
+    "Incorpora revision 1, eventos y comandos vacíos, preservando ids y cantidades.");
+  var invalida=JSON.parse(JSON.stringify(v1));
+  invalida.schemaVersion=2; invalida.eventos=[]; invalida.comandosAplicados=[];
+  invalida.entidades.operaciones[0].personaId="per-inexistente";
+  var dup=JSON.parse(JSON.stringify(invalida));
+  dup.entidades.operaciones[0].personaId="per-fix";
+  dup.entidades.operaciones.push(JSON.parse(JSON.stringify(dup.entidades.operaciones[0])));
+  probar("Copia inválida no restaura nada",
+    !!validarSnapshot(invalida)&&!!validarSnapshot(dup),
+    "Referencia inexistente («"+validarSnapshot(invalida)+"») e ids duplicados "+
+    "(«"+validarSnapshot(dup)+"») se rechazan sin restauración parcial.");
+  probar("Indicadores sin datos",
+    fmtPct(null)==="Sin datos"&&fmt$(null)==="Sin datos",
+    "Denominador cero muestra «Sin datos», nunca 0% ni promedio $0.");
+  return pruebas;
+}
+
+/* ---------- datos y respaldo (encargado) ---------- */
+function vistaDatos(){
+  var e=S.entidades;
+  var aplicados=e.comandos.filter(function(c){return c.estado==="Aplicado"}).length;
+  var rechazados=e.comandos.filter(function(c){return c.estado==="Rechazado"}).length;
+  var html='<h2 class="titulo">Datos y respaldo</h2>'+
+    '<p class="bajada">Snapshot versionada en localStorage: <code>schemaVersion '+S.schemaVersion+
+    '</code> · revisión <b>'+S.revision+'</b>. Acceso local sin verificación de identidad.</p>';
+  html+='<div class="kpis">'+
+    kpi("Quincenas","metal",String(e.quincenas.length),
+        e.quincenas.filter(function(q){return q.estado==="Cerrada"}).length+" cerradas")+
+    kpi("Operaciones + órdenes","",String(e.operaciones.length+e.ordenes.length),
+        e.operaciones.length+" ventas · "+e.ordenes.length+" domicilios")+
+    kpi("Devoluciones","rojo",String(e.devoluciones.length),
+        e.devoluciones.filter(function(d){
+          var q=e.quincenas.filter(function(x){return x.id===d.quincenaOperacion})[0];
+          return q&&q.estado==="Cerrada";}).length+" sobre quincenas cerradas")+
+    kpi("Comandos","verde",String(e.comandos.length),
+        aplicados+" aplicados · "+rechazados+" rechazados")+
+  '</div>';
+  html+='<section class="card"><h3>Copia de seguridad</h3>'+
+    '<p class="bajada" style="margin-bottom:12px">Descargá la copia completa o pegá una para restaurar. '+
+    'Una copia inválida no restaura nada (sin restauración parcial) y una copia v1 se migra a v2 preservando ids y cantidades.</p>'+
+    '<div class="fila-btns" style="margin-bottom:13px">'+
+    '<button type="button" class="btn oro" id="btn-exportar">Descargar copia JSON</button>'+
+    '<button type="button" class="btn suave" id="btn-copiar">Copiar copia al portapapeles</button>'+
+    '<button type="button" class="btn suave" id="btn-csv-operaciones">Descargar CSV de operaciones</button></div>'+
+    '<div class="campo"><label for="importar-texto">Restaurar desde una copia</label>'+
+    '<textarea id="importar-texto" placeholder="Pegá aquí el JSON de la copia…"></textarea></div>'+
+    '<button type="button" class="btn" id="btn-importar">Restaurar copia</button></section>';
+  html+='<section class="card"><h3>Pruebas de robustez</h3>'+
+    '<label class="check"><input type="checkbox" id="simular-fallo"'+(simularFalloGuardado?" checked":"")+
+    '> Simular fallo del adaptador de guardado</label>'+
+    '<p class="bajada" style="margin:6px 0 13px">Con el fallo activo, el próximo guardado conserva el estado anterior y el borrador con el mismo id de comando para reintentar.</p>'+
+    '<button type="button" class="btn rojo" id="btn-restablecer">Restablecer datos semilla</button></section>';
+  var pruebas=correrPruebasDominio();
+  html+='<section class="card"><h3>Pruebas de dominio</h3>'+
+    '<p class="bajada" style="margin-bottom:12px">Fixtures aisladas con datos sintéticos; no tocan el estado guardado. '+
+    pruebas.filter(function(t){return t.ok}).length+' de '+pruebas.length+' en verde.</p>'+
+    '<div class="planilla">'+pruebas.map(function(t){
+      return '<div class="fila"><div><span class="nombre">'+(t.ok?"✓ ":"✗ ")+esc(t.nombre)+'</span> '+
+        pillEstado(t.ok?"Aplicado":"Rechazado").replace(t.ok?"Aplicado":"Rechazado",t.ok?"Pasa":"Falla")+
+        '<div class="detalle">'+esc(t.detalle)+'</div></div></div>';
+    }).join("")+'</div></section>';
+  html+='<section class="card"><h3>Modelo y transiciones válidas</h3>'+
+    '<p><b>Entidades:</b> Persona, Operación (mostrador), OrdenDomicilio, Quincena, Liquidación, '+
+    'Devolución, Anticipo, Ajuste/Descuento, Cierre, Comando, Evento y Propuesta. '+
+    'Cada comando guarda id, tipo, entidad, actor, instante, revisión esperada y datos; '+
+    'cada evento, comando origen, estado anterior y nuevo, efecto y motivo.</p>'+
+    '<div class="planilla">'+
+    '<div class="fila"><div><span class="nombre">Operación</span><div class="detalle">Registrada → Liquidada (cierre) · Registrada → Devuelta (devolución total) · Registrada → Anulada · En revisión → Registrada (aprobada) o Anulada (rechazada)</div></div></div>'+
+    '<div class="fila"><div><span class="nombre">Quincena</span><div class="detalle">Abierta → Cerrada, irreversible. Cerrada no admite operaciones nuevas ni cambios retroactivos.</div></div></div>'+
+    '<div class="fila"><div><span class="nombre">Liquidación</span><div class="detalle">Pendiente de pago → Pagada, a mano. Neto nunca negativo: el saldo pasa a la siguiente.</div></div></div>'+
+    '<div class="fila"><div><span class="nombre">Anticipo</span><div class="detalle">Pendiente → Aplicado una sola vez, en la primera liquidación que cierra después de su fecha.</div></div></div>'+
+    '<div class="fila"><div><span class="nombre">Propuesta</span><div class="detalle">Pendiente → Aprobada o Rechazada, con creador y decisor distintos. Nada se aplica antes de aprobar.</div></div></div>'+
+    '</div><p><b>Reglas que no se rompen:</b> la comisión a domicilio sale solo de la mano de obra; '+
+    'precios y reglas se congelan al confirmar y los cambios afectan solo a operaciones futuras; '+
+    'una corrección crea un ajuste vinculado y no reescribe el historial; archivar oculta sin borrar; '+
+    'los totales se derivan siempre de los registros de origen, sin contadores independientes.</p></section>';
+  html+='<section class="card"><h3>Comandos recientes</h3>';
+  if(!e.comandos.length) html+='<div class="vacio"><b>Sin comandos</b>Todavía no se ejecutó ninguno.</div>';
+  else html+='<div class="planilla">'+e.comandos.slice().reverse().slice(0,12).map(function(c){
+    return '<div class="fila"><div><span class="nombre">'+esc(c.tipo)+'</span> '+pillEstado(c.estado)+
+      '<div class="detalle"><code>'+esc(c.id)+'</code> · '+esc(nombrePersona(c.actorId))+
+      ' · revisión esperada '+c.revisionEsperada+' · '+esc(c.resultado||"")+'</div></div></div>';
+  }).join("")+'</div>';
+  html+='</section>';
+  html+='<section class="card"><h3>Eventos recientes</h3>';
+  if(!S.eventos.length) html+='<div class="vacio"><b>Sin eventos</b>El historial está vacío.</div>';
+  else html+='<div class="planilla">'+S.eventos.slice().reverse().slice(0,12).map(function(ev){
+    return '<div class="fila"><div><span class="nombre">'+esc(ev.entidad)+'</span>'+
+      '<div class="detalle">'+esc(ev.estadoAnterior)+' → '+esc(ev.estadoNuevo)+' · '+
+      esc(ev.motivo)+(ev.efecto&&ev.efecto!==ev.motivo?' · efecto: '+esc(ev.efecto):"")+
+      ' · '+fmtFechaHora(ev.instante)+'</div></div></div>';
+  }).join("")+'</div>';
+  html+='</section>';
+  html+='<section class="card"><h3>README</h3>'+
+    '<p><b>Cómo correr:</b> abrí esta página en el navegador; no necesita servidor ni instalación. '+
+    'En el primer arranque se siembra solo si no existe la clave propia de la app en localStorage '+
+    '(<code>'+LS_KEY+'</code>) y todo queda en este dispositivo.</p>'+
+    '<p><b>Datos sintéticos:</b> 6 quincenas con unas 400 operaciones, 8 devoluciones (2 sobre quincenas cerradas), '+
+    '3 anticipos, 1 operación En revisión, 6 comandos (5 aplicados y 1 rechazado), 3 propuestas '+
+    '(pendiente, rechazada y de ajuste sin aplicar) y 1 cierre. Vendedor A, Técnico A y el resto son '+
+    'personas de ejemplo; ningún dato es de un comercio real. Para volver a empezar, «Restablecer datos semilla».</p>'+
+    '<p><b>Acceso y clave del panel:</b> acceso local sin verificación de identidad — se entra eligiendo un rol, '+
+    'sin contraseña, y no hay clave que cambiar. La clave de guardado es <code>'+LS_KEY+'</code>: para cambiarla, '+
+    'editá la constante <code>LS_KEY</code> en el código (la copia anterior queda intacta bajo la clave vieja). '+
+    'Si el comercio necesita clave por persona o datos compartidos entre dispositivos, hace falta una versión con servidor y cuentas.</p>'+
+    '<p><b>Catálogo:</b> copia común $3.500, doble paleta $6.000, seguridad $12.000, codificada de auto $45.000; '+
+    'cerradura de embutir $38.000, multipunto $160.000, candado 50 mm $14.000, cerrojo de sobreponer $27.000; '+
+    'insumos mayoristas: llaves vírgenes por caja de 50 $40.000 y cilindros $11.000. '+
+    'Domicilio: apertura desde $30.000, cambio de combinación $25.000, reparación $28.000, instalación $35.000, más materiales.</p>'+
+    '<p><b>Reglas:</b> copias con comisión fija $500 (común y doble paleta) / $1.500 (seguridad) / $5.000 (codificada), '+
+    'cerraduras 6% después del descuento, insumos 2%, domicilio 25% sobre mano de obra (nunca materiales) '+
+    'y +5 puntos nocturno (21:00–7:00) o domingo. Descuento mayor al 10% y hasta 15% queda En revisión. '+
+    'Reglas y precios se editan en la sección Reglas y afectan solo a operaciones futuras.</p>'+
+    '<p><b>Persistencia:</b> snapshot versionada (schemaVersion, revision, entidades, eventos, comandos aplicados). '+
+    'Se guarda primero y recién después se muestra el éxito; si el guardado falla, quedan el estado anterior, '+
+    'el formulario y el mismo id de comando para reintentar. Una copia v1 se migra a v2 y una inválida no restaura nada. '+
+    'localStorage no excluye ediciones simultáneas entre computadoras.</p></section>';
+  return html;
+}
+function enlazarDatos(){
+  $("#btn-exportar").addEventListener("click",function(){
+    descargar("la-cerrajeria-copia-rev"+S.revision+".json",JSON.stringify(S,null,2));
+    toast("Copia descargada (revisión "+S.revision+").");
+  });
+  var btnCsvOps=$("#btn-csv-operaciones");
+  if(btnCsvOps) btnCsvOps.addEventListener("click",function(){
+    var lineas=["nro;fecha;tipo;linea_o_trabajo;persona;quincena;estado;total;comision_neta"];
+    S.entidades.operaciones.forEach(function(o){
+      lineas.push([o.nroCorrelativo,fmtFechaHora(o.fechaHora),"venta",LINEAS[o.linea],
+        nombrePersona(o.personaId),etiquetaQuincena(o.quincenaId),o.estado,
+        o.total,o.comisionNeta].join(";")); });
+    S.entidades.ordenes.forEach(function(o){
+      lineas.push([o.nroCorrelativo,fmtFechaHora(o.fechaHora),"domicilio",o.tipo,
+        nombrePersona(o.personaId),etiquetaQuincena(o.quincenaId),o.estado,
+        o.total,o.comisionNeta].join(";")); });
+    descargar("operaciones-la-cerrajeria.csv",lineas.join("\n"),"text/csv");
+    toast("CSV de operaciones descargado ("+(lineas.length-1)+" registros).");
+  });
+  $("#btn-copiar").addEventListener("click",function(){
+    var texto=JSON.stringify(S);
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(
+        function(){toast("Copia copiada al portapapeles.")},
+        function(){toast("No se pudo copiar; descargá el JSON.")});
+    }else toast("Portapapeles no disponible; descargá el JSON.");
+  });
+  $("#btn-importar").addEventListener("click",function(){
+    var texto=$("#importar-texto").value.trim();
+    if(!texto){ mensaje("error","Pegá primero el JSON de la copia."); render(); return; }
+    var obj;
+    try{ obj=JSON.parse(texto); }
+    catch(err){ mensaje("error","Copia inválida: no es JSON válido. No se restauró nada."); render(); return; }
+    var problema=validarSnapshot(obj);
+    if(problema){ mensaje("error","Copia inválida: "+problema+" No se restauró nada."); render(); return; }
+    if(this.getAttribute("data-confirmar")!=="1"){
+      this.setAttribute("data-confirmar","1");
+      this.textContent="Copia válida (revisión "+(obj.revision||1)+"). Tocá de nuevo para restaurar";
+      return;
+    }
+    var nuevo=obj.schemaVersion===1? migrarV1aV2(obj):obj;
+    normalizarEstado(nuevo);
+    try{ persistir(nuevo); }
+    catch(err){ mensaje("error","No se pudo guardar la copia restaurada: "+err.message); render(); return; }
+    S=nuevo; renovarBorradores();
+    UI.quincenaSel=quincenaActualId(); UI.quincenaMetricas=quincenaActualId();
+    mensaje("ok","Copia restaurada"+(obj.schemaVersion===1?" y migrada de v1 a v2 preservando ids y cantidades":"")+
+      " (revisión "+S.revision+").");
+    render();
+  });
+  $("#simular-fallo").addEventListener("change",function(){
+    simularFalloGuardado=this.checked;
+    toast(simularFalloGuardado
+      ? "Fallo de guardado simulado: el próximo guardado va a fallar."
+      : "Simulación de fallo desactivada.");
+  });
+  $("#btn-restablecer").addEventListener("click",function(){
+    if(this.getAttribute("data-confirmar")!=="1"){
+      this.setAttribute("data-confirmar","1");
+      this.textContent="¿Seguro? Se reemplaza todo por la semilla — tocá de nuevo";
+      return;
+    }
+    S=crearSemilla();
+    try{ persistir(S); }catch(err){}
+    borradorPendiente=null; renovarBorradores();
+    UI.quincenaSel=quincenaActualId(); UI.quincenaMetricas=quincenaActualId();
+    mensaje("ok","Datos semilla restablecidos: 6 quincenas y unas 400 operaciones sintéticas.");
+    render();
+  });
+}
+
+render();
 </script>
 </body>
 </html>
